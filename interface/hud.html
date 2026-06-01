@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>HUD</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .hud-wrap {
+      position: fixed;
+      bottom: 5px;
+      left: 24px;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-end;
+      gap: 6px;
+      transform: scale(0.8);
+      transform-origin: bottom left;
+    }
+
+    .hex-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-wrap {
+      position: absolute;
+      z-index: 3;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 1));
+    }
+  </style>
+</head>
+
+<body>
+  <div class="hud-wrap" id="hud-row"></div>
+
+  <script>
+    const W = 56, H = 62;
+    const ns = 'http://www.w3.org/2000/svg';
+
+    const bars = [
+      { id: 'armor', label: 'Armor', icon: 'shield', val: 0, targetVal: 0, max: 100, fill: '#7a7a7a', border: '#b0b0b0', phase: 1.2 },
+      { id: 'health', label: 'Health', icon: 'heart', val: 0, targetVal: 0, max: 100, fill: '#1e7a1e', border: '#4ddd4d', phase: 0 },
+      { id: 'hungry', label: 'Hungry', icon: 'burger', val: 0, targetVal: 0, max: 100, fill: '#c47a00', border: '#ffcc00', phase: 2.4 },
+      { id: 'thirst', label: 'Thirst', icon: 'droplet', val: 0, targetVal: 0, max: 100, fill: '#007ab5', border: '#00cfff', phase: 0.8 },
+      { id: 'stress', label: 'Stress', icon: 'brain', val: 0, targetVal: 0, max: 100, fill: '#7a1a1a', border: '#cc3333', phase: 3.0 },
+    ];
+
+    const iconPaths = {
+      shield: `<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 2L4 6v6c0 5.25 3.5 10.15 8 11.35C16.5 22.15 20 17.25 20 12V6l-8-4z"/></svg>`,
+      heart: `<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`,
+      burger: `<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M3 13h18v2H3v-2zm0 4h18v2H3v-2zM12 3C7.58 3 4 5.69 4 9h16c0-3.31-3.58-6-8-6z"/><rect x="3" y="11" width="18" height="1.5" rx="0.75" fill="white"/></svg>`,
+      droplet: `<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M12 2C12 2 5 10 5 15a7 7 0 0014 0C19 10 12 2 12 2z"/></svg>`,
+      brain: `<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="M9.5 2A4.5 4.5 0 005 6.5c0 .31.03.61.09.9A4 4 0 002 11a4 4 0 003 3.87V17a3 3 0 003 3h1v-2H8a1 1 0 01-1-1v-2.27A4 4 0 014 11a2 2 0 012.09-2 4.5 4.5 0 014.41-5zm5 0A4.5 4.5 0 0119 6.5c0 .31-.03.61-.09.9A4 4 0 0122 11a4 4 0 01-3 3.87V17a3 3 0 01-3 3h-1v-2h1a1 1 0 001-1v-2.27A4 4 0 0020 11a2 2 0 00-2.09-2 4.5 4.5 0 00-4.41-5zM12 7a1 1 0 000 2 1 1 0 000-2zm0 4a1 1 0 000 2 1 1 0 000-2z"/></svg>`,
+    };
+
+    function hexPoints(cx, cy, r) {
+      let pts = [];
+      for (let i = 0; i < 6; i++) {
+        const a = Math.PI / 180 * (60 * i - 30);
+        pts.push(`${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`);
+      }
+      return pts.join(' ');
+    }
+
+    const row = document.getElementById('hud-row');
+
+    bars.forEach(b => {
+      const item = document.createElement('div');
+      item.className = 'hex-item';
+      item.style.width = W + 'px';
+      item.style.height = H + 'px';
+
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.setAttribute('width', W);
+      svg.setAttribute('height', H);
+      svg.style.cssText = 'display:block;overflow:visible;position:absolute;top:0;left:0;';
+
+      const defs = document.createElementNS(ns, 'defs');
+      const clip = document.createElementNS(ns, 'clipPath');
+      clip.setAttribute('id', `clip-${b.id}`);
+      const cp = document.createElementNS(ns, 'polygon');
+      cp.setAttribute('points', hexPoints(W / 2, H / 2, W / 2 - 4));
+      clip.appendChild(cp);
+      defs.appendChild(clip);
+      svg.appendChild(defs);
+
+      const bgPoly = document.createElementNS(ns, 'polygon');
+      bgPoly.setAttribute('points', hexPoints(W / 2, H / 2, W / 2 - 4));
+      bgPoly.setAttribute('fill', '#0d0d0d');
+      bgPoly.setAttribute('opacity', '0.85');
+      svg.appendChild(bgPoly);
+
+      const wavePath = document.createElementNS(ns, 'path');
+      wavePath.setAttribute('fill', b.fill);
+      wavePath.setAttribute('opacity', '0.95');
+      wavePath.setAttribute('clip-path', `url(#clip-${b.id})`);
+      wavePath.id = `wave-${b.id}`;
+      svg.appendChild(wavePath);
+
+      const outerBorder = document.createElementNS(ns, 'polygon');
+      outerBorder.setAttribute('points', hexPoints(W / 2, H / 2, W / 2 - 1));
+      outerBorder.setAttribute('fill', 'none');
+      outerBorder.setAttribute('stroke', b.border);
+      outerBorder.setAttribute('stroke-width', '4');
+      outerBorder.id = `border-${b.id}`;
+      svg.appendChild(outerBorder);
+
+      const innerLine = document.createElementNS(ns, 'polygon');
+      innerLine.setAttribute('points', hexPoints(W / 2, H / 2, W / 2 - 5));
+      innerLine.setAttribute('fill', 'none');
+      innerLine.setAttribute('stroke', 'rgba(0,0,0,0.4)');
+      innerLine.setAttribute('stroke-width', '1');
+      svg.appendChild(innerLine);
+
+      const iconWrap = document.createElement('div');
+      iconWrap.className = 'icon-wrap';
+      iconWrap.innerHTML = iconPaths[b.icon];
+
+      item.appendChild(svg);
+      item.appendChild(iconWrap);
+      row.appendChild(item);
+    });
+
+    function getWavePath(pct, t, amp) {
+      const fillH = H * pct;
+      const baseY = H - fillH;
+      const steps = 40;
+      let d = `M0,${H} L0,${baseY}`;
+      for (let i = 0; i <= steps; i++) {
+        const x = (i / steps) * W;
+        const wave = Math.sin((i / steps) * Math.PI * 3 + t) * amp
+          + Math.sin((i / steps) * Math.PI * 5 + t * 1.3) * (amp * 0.35);
+        d += ` L${x},${baseY + wave}`;
+      }
+      d += ` L${W},${H} Z`;
+      return d;
+    }
+
+    let t = 0, frame = 0;
+    const waveDur = 100, cycleLen = 260;
+
+    function animate() {
+      frame++;
+      const cycle = frame % cycleLen;
+      let amp = 0;
+      if (cycle < waveDur / 2) amp = cycle / (waveDur / 2);
+      else if (cycle < waveDur) amp = 1 - (cycle - waveDur / 2) / (waveDur / 2);
+      amp = amp * amp * (3 - 2 * amp) * 4;
+      t += 0.065;
+
+      bars.forEach(b => {
+        b.val += (b.targetVal - b.val) * 0.1;
+
+        if (Math.abs(b.targetVal - b.val) < 0.01) b.val = b.targetVal;
+
+        const el = document.getElementById(`wave-${b.id}`);
+        if (el) el.setAttribute('d', getWavePath(b.val / b.max, t + b.phase, amp));
+      });
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    function updateBorderState(b) {
+      const border = document.getElementById(`border-${b.id}`);
+      if (!border) return;
+      const pct = b.targetVal / b.max;
+      if (pct <= 0) {
+        border.setAttribute('stroke', '#333333');
+        border.setAttribute('stroke-width', '2');
+      } else if (pct < 0.25) {
+        border.setAttribute('stroke', '#ff4444');
+        border.setAttribute('stroke-width', '4');
+      } else {
+        border.setAttribute('stroke', b.border);
+        border.setAttribute('stroke-width', '4');
+      }
+    }
+
+    const isCEF = typeof cef !== 'undefined';
+
+    function applyUpdate(data) {
+      const parts = data.split(',');
+      const map = ['health', 'armor', 'hungry', 'thirst', 'stress'];
+      map.forEach((id, i) => {
+        const b = bars.find(x => x.id === id);
+        if (!b) return;
+        const v = parseFloat(parts[i]);
+        if (!isNaN(v)) {
+          b.targetVal = Math.max(0, Math.min(b.max, v));
+          updateBorderState(b);
+        }
+      });
+    }
+
+    if (isCEF) {
+      cef.on('hud:update', applyUpdate);
+
+      let readyAck = false;
+      const _origApply = applyUpdate;
+      function applyUpdateAndAck(data) { readyAck = true; _origApply(data); }
+      cef.on('hud:update', applyUpdateAndAck);
+
+      function emitReady() {
+        if (readyAck) return;
+        cef.emit('hud:ready', '');
+        setTimeout(emitReady, 500);
+      }
+      emitReady();
+    }
+
+    window.HUD = { applyUpdate };
+  </script>
+</body>
+
+</html>

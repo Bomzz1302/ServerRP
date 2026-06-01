@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: transparent;
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .inventory-wrapper {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 40px;
+            border-radius: 12px;
+        }
+
+        .inventory-box {
+            width: 450px;
+            background: rgba(22, 24, 37, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 20px;
+            color: #fff;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        .inv-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 15px;
+            border-bottom: 2px solid rgba(254, 0, 212, 0.3);
+            padding-bottom: 8px;
+        }
+
+        .inv-title {
+            font-size: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .inv-weight {
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            height: 350px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .inventory-grid::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .inventory-grid::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        .slot {
+            aspect-ratio: 1/1;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .slot:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .slot.selected {
+            border-color: #f600fe;
+            background: rgba(246, 0, 254, 0.08);
+        }
+
+        .slot-item-name {
+            position: absolute;
+            top: 4px;
+            left: 5px;
+            font-size: 8px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            max-width: 90%;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .item-icon {
+            width: 50%;
+            height: 50%;
+            object-fit: contain;
+        }
+
+        .slot-meta {
+            position: absolute;
+            bottom: 4px;
+            left: 5px;
+            right: 5px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 8.5px;
+            font-weight: 700;
+        }
+
+        .item-count {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .item-weight {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .middle-control {
+            width: 140px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-self: center;
+        }
+
+        .brand-logo {
+            text-align: center;
+            font-weight: 900;
+            font-size: 22px;
+            color: #fe00fe;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .amount-input {
+            width: 100%;
+            background: rgba(22, 24, 37, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            padding: 10px;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            outline: none;
+        }
+
+        .amount-input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .control-btn {
+            width: 100%;
+            padding: 11px 0;
+            background: rgba(35, 38, 58, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            color: rgba(255, 255, 255, 0.8);
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            background: #00f2fe;
+            color: #0d0f17;
+        }
+
+        #ctx-menu {
+            position: fixed;
+            background: rgba(22, 24, 37, 0.97);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            padding: 4px 0;
+            z-index: 999;
+            min-width: 100px;
+            display: none;
+        }
+
+        .ctx-item {
+            padding: 8px 16px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .ctx-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="inventory-wrapper" id="main-inventory" style="display: none;">
+        <div class="inventory-box">
+            <div class="inv-header">
+                <div class="inv-title" id="player-name">Player</div>
+                <div class="inv-weight" id="player-weight">0.00 / 50.00</div>
+            </div>
+            <div class="inventory-grid" id="player-grid"></div>
+        </div>
+        <div class="middle-control">
+            <div class="brand-logo">IP</div>
+            <input type="number" class="amount-input" id="item-amount" placeholder="AMOUNT" min="1" value="1">
+            <input type="number" class="amount-input" id="give-target-id" placeholder="PLAYER ID" min="0">
+            <button class="control-btn" onclick="sendGive()">Give</button>
+            <button class="control-btn" onclick="closeInventory()">Close</button>
+        </div>
+        <div class="inventory-box">
+            <div class="inv-header">
+                <div class="inv-title" id="secondary-title">Ground</div>
+                <div class="inv-weight" id="secondary-weight">0.00</div>
+            </div>
+            <div class="inventory-grid" id="secondary-grid"></div>
+        </div>
+    </div>
+
+    <div id="ctx-menu">
+        <div class="ctx-item" id="ctx-use">Use</div>
+        <div class="ctx-item" id="ctx-drop">Drop</div>
+    </div>
+
+    <script>
+        // ── Sama persis seperti auth.html ──
+        var isCEF = typeof cef !== 'undefined';
+        function cefOn(ev, fn) { if (isCEF) cef.on(ev, fn); }
+        function cefEmit(ev, data) { if (isCEF) cef.emit(ev, data || ''); }
+
+        var MAX_SLOTS = 25;
+        var activeSelection = { type: null, slot: null };
+        var currentPlayerData = [];
+        var currentSecondaryData = [];
+        var ctxTarget = null;
+        var dragItem = null, dragFrom = null, dragSlot = null;
+
+        // Build grid langsung saat load
+        buildGrids();
+        function buildGrids() {
+            var pGrid = document.getElementById('player-grid');
+            var sGrid = document.getElementById('secondary-grid');
+            pGrid.innerHTML = '';
+            sGrid.innerHTML = '';
+            for (var i = 1; i <= MAX_SLOTS; i++) {
+                pGrid.appendChild(makeSlot('player', i));
+                sGrid.appendChild(makeSlot('secondary', i));
+            }
+        }
+        function makeSlot(type, i) {
+            var el = document.createElement('div');
+            el.className = 'slot';
+            el.id = type + '-slot-' + i;
+            (function (t, idx) {
+                el.onmousedown = function (e) { onSlotMouseDown(e, t, idx); };
+                el.onmouseup = function (e) { onSlotMouseUp(e, t, idx); };
+                el.onclick = function () { selectSlot(t, idx); };
+                el.oncontextmenu = function (e) { onSlotContextMenu(e, t, idx); };
+            })(type, i);
+            return el;
+        }
+
+        // ── CEF events — register dulu, emit ready terakhir ──
+        cefOn('inv:open', function (data) { parseAndRender(data); });
+        cefOn('inv:update', function (data) { parseAndRender(data); });
+
+        // Emit ready ke PAWN setelah semua listener terdaftar
+        cefEmit('inv:ready', '');
+
+        // ── Parse & Render ──
+        // Format JSON object: {"n":"...","w":"...","p":[...],"gt":"...","gw":"...","g":[...]}
+        // Fallback pipe: name|weight|jsonP|gtitle|gweight|jsonG
+        function parseAndRender(raw) {
+            var n, w, p, gt, gw, g;
+            if (raw.charAt(0) === '{') {
+                try {
+                    var obj = JSON.parse(raw);
+                    n = obj.n; w = obj.w; p = obj.p; gt = obj.gt; gw = obj.gw; g = obj.g;
+                } catch (e) { console.error('[INV] JSON parse error:', e); return; }
+            } else {
+                var i0 = raw.indexOf('|'), i1 = raw.indexOf('|', i0 + 1),
+                    i2 = raw.indexOf('|', i1 + 1), i3 = raw.indexOf('|', i2 + 1),
+                    i4 = raw.indexOf('|', i3 + 1);
+                if (i4 === -1) { console.error('[INV] Bad format'); return; }
+                n = raw.substring(0, i0); w = raw.substring(i0 + 1, i1);
+                gt = raw.substring(i2 + 1, i3); gw = raw.substring(i3 + 1, i4);
+                try { p = JSON.parse(raw.substring(i1 + 1, i2)); g = JSON.parse(raw.substring(i4 + 1)); }
+                catch (e) { console.error('[INV] Pipe JSON error:', e); return; }
+            }
+
+            currentPlayerData = p || [];
+            currentSecondaryData = g || [];
+
+            document.getElementById('player-name').innerText = (n || '').replace(/_/g, ' ');
+            document.getElementById('player-weight').innerText = w || '';
+            document.getElementById('secondary-title').innerText = gt || 'Ground';
+            document.getElementById('secondary-weight').innerText = gw || '0.00';
+
+            for (var i = 1; i <= MAX_SLOTS; i++) {
+                document.getElementById('player-slot-' + i).innerHTML = '';
+                document.getElementById('secondary-slot-' + i).innerHTML = '';
+            }
+            currentPlayerData.forEach(function (item) {
+                var el = document.getElementById('player-slot-' + item.slot);
+                if (el) fillSlotContent(el, item);
+            });
+            currentSecondaryData.forEach(function (item) {
+                var el = document.getElementById('secondary-slot-' + item.slot);
+                if (el) fillSlotContent(el, item);
+            });
+
+            document.getElementById('main-inventory').style.display = 'flex';
+        }
+
+        function fillSlotContent(el, item) {
+            el.innerHTML = '';
+            var nameLabel = document.createElement('div');
+            nameLabel.className = 'slot-item-name';
+            nameLabel.innerText = item.name || 'Unknown';
+            el.appendChild(nameLabel);
+            var icon = document.createElement('img');
+            icon.className = 'item-icon';
+            icon.src = 'inventory/icons/' + (item.icon || (item.name || 'default').toLowerCase()) + '.png';
+            icon.onerror = function () {
+                this.onerror = null;
+                this.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%23444' width='64' height='64' rx='4'/%3E%3C/svg%3E";
+            };
+            el.appendChild(icon);
+            var meta = document.createElement('div');
+            meta.className = 'slot-meta';
+            meta.innerHTML = '<span class="item-count">' + (item.count || 1) + 'x</span>' +
+                '<span class="item-weight">' + parseFloat(item.weight || 0).toFixed(1) + 'kg</span>';
+            el.appendChild(meta);
+        }
+
+        function selectSlot(type, slot) {
+            var list = type === 'player' ? currentPlayerData : currentSecondaryData;
+            var item = null;
+            for (var i = 0; i < list.length; i++) { if (list[i].slot === slot) { item = list[i]; break; } }
+            document.querySelectorAll('.slot.selected').forEach(function (s) { s.classList.remove('selected'); });
+            if (item) {
+                activeSelection = { type: type, slot: slot };
+                document.getElementById(type + '-slot-' + slot).classList.add('selected');
+                document.getElementById('item-amount').value = item.count || 1;
+            } else { activeSelection = { type: null, slot: null }; }
+        }
+
+        function onSlotMouseDown(e, type, slotId) {
+            var list = type === 'player' ? currentPlayerData : currentSecondaryData;
+            var item = null;
+            for (var i = 0; i < list.length; i++) { if (list[i].slot === slotId) { item = list[i]; break; } }
+            if (!item) return;
+            dragItem = item; dragFrom = type; dragSlot = slotId; e.preventDefault();
+        }
+        function onSlotMouseUp(e, type, slotId) {
+            if (!dragItem || !dragFrom) return;
+            if (dragFrom === 'player' && type === 'secondary')
+                doEmit('drop', dragFrom, dragSlot, parseInt(document.getElementById('item-amount').value) || 1, '');
+            else if (dragFrom === 'secondary' && type === 'player')
+                doEmit('pickup', dragFrom, dragSlot, 1, '');
+            dragItem = null; dragFrom = null; dragSlot = null;
+        }
+
+        function onSlotContextMenu(e, type, slotId) {
+            e.preventDefault();
+            var list = type === 'player' ? currentPlayerData : currentSecondaryData;
+            var item = null;
+            for (var i = 0; i < list.length; i++) { if (list[i].slot === slotId) { item = list[i]; break; } }
+            if (!item) return;
+            ctxTarget = { type: type, slotId: slotId };
+            var ctx = document.getElementById('ctx-menu');
+            ctx.style.left = e.clientX + 'px'; ctx.style.top = e.clientY + 'px'; ctx.style.display = 'block';
+        }
+        document.getElementById('ctx-use').onclick = function () {
+            if (ctxTarget) doEmit('use', ctxTarget.type, ctxTarget.slotId, 1, '');
+            document.getElementById('ctx-menu').style.display = 'none';
+        };
+        document.getElementById('ctx-drop').onclick = function () {
+            if (ctxTarget) doEmit('drop', ctxTarget.type, ctxTarget.slotId, 1, '');
+            document.getElementById('ctx-menu').style.display = 'none';
+        };
+        document.addEventListener('click', function () { document.getElementById('ctx-menu').style.display = 'none'; });
+
+        function sendGive() {
+            if (!activeSelection.slot || activeSelection.type !== 'player') { alert('Pilih item dulu'); return; }
+            var tid = document.getElementById('give-target-id').value;
+            var amt = parseInt(document.getElementById('item-amount').value) || 1;
+            if (!tid) { alert('Masukkan Player ID'); return; }
+            doEmit('give', activeSelection.type, activeSelection.slot, amt, tid);
+            document.getElementById('main-inventory').style.display = 'none';
+        }
+
+        function doEmit(action, fromGrid, slot, count, extra) {
+            var payload = action + '|' + fromGrid + '|' + slot + '|' + count + '|' + extra;
+            cefEmit('inv:action', payload);
+        }
+
+        function closeInventory() {
+            doEmit('close', '', 0, 0, '');
+            document.getElementById('main-inventory').style.display = 'none';
+        }
+
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeInventory(); });
+
+        // Test di browser: testInventory()
+        function testInventory() {
+            parseAndRender('{"n":"Franklin_John","w":"5.00 / 50.00","p":[{"slot":1,"name":"Water","icon":"water","count":3,"weight":1.5},{"slot":2,"name":"Bread","icon":"bread","count":1,"weight":0.3}],"gt":"Ground","gw":"2.5","g":[{"slot":1,"name":"Medkit","icon":"medkit","count":1,"weight":2.5}]}');
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Hex Radial Menu CEF</title>
+    <!-- Google Fonts & FontAwesome untuk Icon Modern -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: transparent;
+            /* Transparan untuk CEF SAMP */
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Ring Utama / Pusat Lingkaran Tengah Layar */
+        .radial-center {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        /* Fungsi Pemotong bentuk Hexagon murni menggunakan CSS clip-path */
+        .hex-shape {
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: absolute;
+        }
+
+        /* Tombol "X" Inti di Tengah-tengah */
+        .core-close {
+            width: 76px;
+            height: 76px;
+            background: linear-gradient(135deg, #ff1f4b 0%, #b30021 100%);
+            box-shadow: 0 0 20px rgba(255, 31, 75, 0.4);
+            color: #fff;
+            font-size: 20px;
+            font-weight: 800;
+            z-index: 105;
+        }
+
+        .core-close:hover {
+            transform: scale(1.08);
+            box-shadow: 0 0 30px rgba(255, 31, 75, 0.7);
+        }
+
+        /* Node Item Menu Melingkar Luar (Glassmorphism Neon) */
+        .menu-node {
+            width: 80px;
+            height: 80px;
+            background: rgba(13, 16, 26, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.4);
+            transform: translate(0, 0) scale(0.9);
+            /* Default tumpuk di tengah sebelum dibuka */
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Icon & Text di dalam Hexagon */
+        .menu-node i {
+            font-size: 22px;
+            transition: transform 0.2s;
+        }
+
+        .menu-node span {
+            font-size: 8px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+            opacity: 0.6;
+        }
+
+        /* Efek Hover Menyala Cyan khas "Cyber-Dark" */
+        .menu-node:hover {
+            background: rgba(0, 242, 254, 0.08);
+            color: #00f2fe;
+            border: 1px solid #00f2fe;
+            filter: drop-shadow(0 0 15px rgba(0, 242, 254, 0.4));
+            transform: translate(var(--x), var(--y)) scale(1.08) !important;
+        }
+
+        .menu-node:hover i {
+            transform: scale(1.1);
+        }
+
+        /* State ketika Radial Menu dipicu Aktif (Membuka Melingkar keluar) */
+        .radial-center.active .menu-node {
+            transform: translate(var(--x), var(--y)) scale(1);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Tooltip Nama Menu di bagian bawah saat di-hover */
+        .menu-label-status {
+            position: absolute;
+            bottom: -110px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: rgba(255, 255, 255, 0.3);
+            background: rgba(0, 0, 0, 0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .radial-center.active .menu-label-status.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Container Utama pas di tengah viewport -->
+    <div class="radial-center" id="radial-menu">
+
+        <!-- Inti Tombol X Merah di Tengah -->
+        <div class="hex-shape core-close" onclick="closeRadialMenu()">
+            <i class="fa-solid fa-xmark"></i>
+        </div>
+
+        <!-- 6 Item Hexagon Mengelilingi Pusat (Koordinat X & Y diatur presisi di CSS Variable) -->
+        <!-- Atas -->
+        <div class="hex-shape menu-node" style="--x: 0px; --y: -95px;" onmouseenter="setLabel('Kendaraan')"
+            onmouseleave="clearLabel()" onclick="triggerAction('vehicle')">
+            <i class="fa-solid fa-car"></i>
+            <span>Vehicle</span>
+        </div>
+
+        <!-- Kanan Atas -->
+        <div class="hex-shape menu-node" style="--x: 82px; --y: -48px;" onmouseenter="setLabel('Tagihan / Invoice')"
+            onmouseleave="clearLabel()" onclick="triggerAction('invoice')">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+            <span>Invoice</span>
+        </div>
+
+        <!-- Kanan Bawah -->
+        <div class="hex-shape menu-node" style="--x: 82px; --y: 48px;" onmouseenter="setLabel('Dokumen / Surat')"
+            onmouseleave="clearLabel()" onclick="triggerAction('document')">
+            <i class="fa-solid fa-file-lines"></i>
+            <span>Document</span>
+        </div>
+
+        <!-- Bawah -->
+        <div class="hex-shape menu-node" style="--x: 0px; --y: 95px;" onmouseenter="setLabel('Pakaian / Aksesoris')"
+            onmouseleave="clearLabel()" onclick="triggerAction('clothes')">
+            <i class="fa-solid fa-shirt"></i>
+            <span>Clothes</span>
+        </div>
+
+        <!-- Kiri Bawah -->
+        <div class="hex-shape menu-node" style="--x: -82px; --y: 48px;" onmouseenter="setLabel('Gawai / Telepon')"
+            onmouseleave="clearLabel()" onclick="triggerAction('phone')">
+            <i class="fa-solid fa-mobile-screen-button"></i>
+            <span>Phone</span>
+        </div>
+
+        <!-- Kiri Atas -->
+        <div class="hex-shape menu-node" style="--x: -82px; --y: -48px;" onmouseenter="setLabel('Tas / Bagasi')"
+            onmouseleave="clearLabel()" onclick="triggerAction('inventory')">
+            <i class="fa-solid fa-briefcase"></i>
+            <span>Inventory</span>
+        </div>
+
+        <!-- Indikator teks status di bawah menu radial -->
+        <div class="menu-label-status" id="status-text">Menu Focus</div>
+
+    </div>
+
+    <script>
+        const menuEl = document.getElementById('radial-menu');
+        const labelEl = document.getElementById('status-text');
+
+        // Fungsi Membuka Radial Menu (Bisa dipicu dari keybind PAWN / Server script)
+        function openRadialMenu() {
+            menuEl.classList.add('active');
+        }
+
+        // Fungsi Menutup Menu Radial
+        function closeRadialMenu() {
+            menuEl.classList.remove('active');
+            clearLabel();
+
+            // Kirim emit ke client script bahwa menu ditutup
+            if (typeof cef !== 'undefined') {
+                cef.emit("onRadialMenuClose");
+            }
+        }
+
+        // Mengubah teks info dinamis di bawah saat kursor menempel ke icon hex
+        function setLabel(text) {
+            labelEl.innerText = text;
+            labelEl.classList.add('show');
+        }
+
+        function clearLabel() {
+            labelEl.classList.remove('show');
+        }
+
+        // Eksekusi aksi balik ke sistem gamemode SAMP saat salah satu ikon diklik
+        function triggerAction(idName) {
+            if (typeof cef !== 'undefined') {
+                cef.emit("onRadialAction", idName);
+            } else {
+                console.log(`CEF EMIT: Radial Menu Klik -> [${idName}]`);
+            }
+            closeRadialMenu();
+        }
+
+        // SIMULASI OTOMATIS BUKA SAAT CEF DINYALAKAN (DELAY 400ms)
+        setTimeout(() => {
+            openRadialMenu();
+        }, 400);
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>txAdmin - SAMP Edition</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --panel: #0f1318;
+    --card: #141921;
+    --border: #1e2a38;
+    --border2: #243040;
+    --accent: #00aaff;
+    --accent2: #0077cc;
+    --accent3: #00ccff;
+    --green: #00cc66;
+    --red: #ff3344;
+    --orange: #ff8800;
+    --yellow: #ffcc00;
+    --text: #c8d8e8;
+    --muted: #5a7090;
+    --header: #080b0e;
+    --glow: 0 0 12px rgba(0,170,255,0.3);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    font-size: 15px;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 58px;
+    background: var(--header);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 0;
+    gap: 4px;
+    flex-shrink: 0;
+    z-index: 10;
+  }
+  .sidebar .logo {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #fff; font-weight: 700;
+    margin-bottom: 10px;
+    box-shadow: var(--glow);
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: -1px;
+  }
+  .sidebar .divider { width: 30px; height: 1px; background: var(--border); margin: 6px 0; }
+  .sb-btn {
+    width: 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 6px; cursor: pointer; color: var(--muted);
+    transition: all .15s; position: relative;
+  }
+  .sb-btn:hover { background: var(--border); color: var(--accent); }
+  .sb-btn.active { background: rgba(0,170,255,.15); color: var(--accent); }
+  .sb-btn i { font-size: 15px; }
+  .sb-tooltip {
+    position: absolute; left: 50px; background: var(--card);
+    border: 1px solid var(--border2); color: var(--text);
+    padding: 3px 10px; border-radius: 4px; font-size: 12px;
+    white-space: nowrap; pointer-events: none; opacity: 0;
+    transition: opacity .15s; font-family: 'Rajdhani', sans-serif;
+    font-weight: 600; letter-spacing: .5px;
+  }
+  .sb-btn:hover .sb-tooltip { opacity: 1; }
+  .sb-badge {
+    position: absolute; top: 4px; right: 4px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--red); border: 1px solid var(--bg);
+  }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* TOPBAR */
+  .topbar {
+    height: 44px;
+    background: var(--header);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center;
+    padding: 0 16px; gap: 12px; flex-shrink: 0;
+  }
+  .topbar .server-name {
+    font-size: 17px; font-weight: 700; color: #fff;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .topbar .server-name span { color: var(--accent); }
+  .topbar .sep { flex: 1; }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green); animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+  .top-stat {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--muted);
+    padding: 0 10px; border-left: 1px solid var(--border);
+  }
+  .top-stat i { font-size: 11px; }
+  .top-stat strong { color: var(--text); font-weight: 600; }
+  .top-btn {
+    width: 30px; height: 30px; border-radius: 5px;
+    background: var(--card); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--muted); transition: all .15s;
+  }
+  .top-btn:hover { color: var(--accent); border-color: var(--accent2); }
+  .top-btn i { font-size: 12px; }
+
+  /* CONTENT */
+  .content { flex: 1; display: flex; overflow: hidden; }
+
+  /* LEFT PANEL */
+  .left-panel {
+    width: 260px; flex-shrink: 0;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 10px 14px 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-header i { color: var(--accent); font-size: 13px; }
+  .panel-header span { font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: #fff; }
+  .panel-header .ph-count {
+    margin-left: auto; font-size: 11px; font-family: 'Share Tech Mono', monospace;
+    color: var(--accent); background: rgba(0,170,255,.1);
+    padding: 1px 6px; border-radius: 3px; border: 1px solid rgba(0,170,255,.2);
+  }
+  .search-bar {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-bar input {
+    width: 100%; background: var(--card);
+    border: 1px solid var(--border2); border-radius: 4px;
+    padding: 5px 10px 5px 30px; color: var(--text);
+    font-family: 'Rajdhani', sans-serif; font-size: 13px; outline: none;
+  }
+  .search-bar { position: relative; }
+  .search-bar i { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 11px; }
+  .search-bar input::placeholder { color: var(--muted); }
+  .search-bar input:focus { border-color: var(--accent2); }
+
+  .player-list { flex: 1; overflow-y: auto; }
+  .player-list::-webkit-scrollbar { width: 4px; }
+  .player-list::-webkit-scrollbar-track { background: transparent; }
+  .player-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .player-item {
+    padding: 7px 12px; display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid rgba(30,42,56,.5); cursor: pointer;
+    transition: background .1s;
+  }
+  .player-item:hover { background: rgba(0,170,255,.05); }
+  .player-item.selected { background: rgba(0,170,255,.1); border-left: 2px solid var(--accent); }
+  .player-item.selected { padding-left: 10px; }
+  .pid {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; color: var(--muted); min-width: 22px;
+  }
+  .p-avatar {
+    width: 28px; height: 28px; border-radius: 4px;
+    background: var(--border2); display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; flex-shrink: 0;
+  }
+  .p-info { flex: 1; min-width: 0; }
+  .p-name { font-size: 13px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-sub { font-size: 11px; color: var(--muted); }
+  .p-ping {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; padding: 1px 5px; border-radius: 3px;
+  }
+  .ping-good { color: var(--green); background: rgba(0,204,102,.1); }
+  .ping-ok { color: var(--yellow); background: rgba(255,204,0,.1); }
+  .ping-bad { color: var(--red); background: rgba(255,51,68,.1); }
+  .p-admin { color: var(--accent); font-size: 9px; }
+
+  /* CENTER PANEL */
+  .center-panel { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .center-panel::-webkit-scrollbar { width: 4px; }
+  .center-panel::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* STATS ROW */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px;
+    transition: border-color .15s;
+  }
+  .stat-card:hover { border-color: var(--border2); }
+  .stat-icon {
+    width: 36px; height: 36px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+  }
+  .si-blue { background: rgba(0,170,255,.12); color: var(--accent); }
+  .si-green { background: rgba(0,204,102,.12); color: var(--green); }
+  .si-orange { background: rgba(255,136,0,.12); color: var(--orange); }
+  .si-red { background: rgba(255,51,68,.12); color: var(--red); }
+  .stat-val { font-size: 22px; font-weight: 700; color: #fff; line-height: 1; font-family: 'Share Tech Mono', monospace; }
+  .stat-label { font-size: 11px; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; margin-top: 2px; }
+
+  /* SECTION TITLE */
+  .sec-title {
+    font-size: 12px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.5px; color: var(--muted); margin-bottom: 2px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sec-title::after { content:''; flex:1; height:1px; background: var(--border); }
+
+  /* RESOURCE TABLE */
+  .resource-table { background: var(--card); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .res-head {
+    display: grid; grid-template-columns: 1fr 80px 80px 60px 70px;
+    padding: 7px 14px;
+    background: var(--panel); border-bottom: 1px solid var(--border);
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .8px; color: var(--muted);
+  }
+  .res-row {
+    display: grid; grid-template-columns: 1fr 80px 80px 60px 70px;
+    padding: 7px 14px; border-bottom: 1px solid rgba(30,42,56,.5);
+    font-size: 13px; align-items: center; transition: background .1s; cursor: pointer;
+  }
+  .res-row:hover { background: rgba(0,170,255,.04); }
+  .res-row:last-child { border-bottom: none; }
+  .res-name { font-weight: 600; color: #fff; }
+  .res-mono { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--muted); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px; border-radius: 3px; font-size: 11px; font-weight: 600;
+  }
+  .b-green { background: rgba(0,204,102,.12); color: var(--green); }
+  .b-red { background: rgba(255,51,68,.12); color: var(--red); }
+  .b-orange { background: rgba(255,136,0,.12); color: var(--orange); }
+  .b-blue { background: rgba(0,170,255,.12); color: var(--accent); }
+
+  /* LOG */
+  .log-box {
+    background: var(--card); border: 1px solid var(--border); border-radius: 6px;
+    overflow: hidden;
+  }
+  .log-head { padding: 8px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .log-head i { color: var(--accent); font-size: 12px; }
+  .log-head span { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .log-head .lh-right { margin-left: auto; display: flex; gap: 6px; }
+  .log-filter {
+    padding: 2px 8px; border-radius: 3px; font-size: 11px;
+    border: 1px solid var(--border2); background: transparent;
+    color: var(--muted); cursor: pointer; font-family: 'Rajdhani', sans-serif;
+    font-weight: 600; transition: all .15s;
+  }
+  .log-filter.active { background: rgba(0,170,255,.1); color: var(--accent); border-color: var(--accent2); }
+  .log-entries { max-height: 180px; overflow-y: auto; font-family: 'Share Tech Mono', monospace; font-size: 12px; }
+  .log-entries::-webkit-scrollbar { width: 3px; }
+  .log-entries::-webkit-scrollbar-thumb { background: var(--border2); }
+  .log-entry { padding: 5px 14px; display: flex; gap: 10px; border-bottom: 1px solid rgba(30,42,56,.3); }
+  .log-time { color: var(--muted); white-space: nowrap; }
+  .log-type { min-width: 48px; }
+  .lt-info { color: var(--accent); } .lt-warn { color: var(--orange); }
+  .lt-kick { color: var(--red); } .lt-join { color: var(--green); }
+  .lt-ban { color: #ff0055; }
+  .log-msg { color: var(--text); }
+
+  /* RIGHT PANEL */
+  .right-panel {
+    width: 240px; flex-shrink: 0;
+    background: var(--panel); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  /* PLAYER DETAIL */
+  .p-detail { padding: 14px; border-bottom: 1px solid var(--border); }
+  .pd-avatar {
+    width: 48px; height: 48px; border-radius: 8px;
+    background: var(--border2); display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; margin: 0 auto 8px; color: #fff;
+    border: 2px solid var(--accent); box-shadow: 0 0 10px rgba(0,170,255,.2);
+  }
+  .pd-name { text-align: center; font-size: 16px; font-weight: 700; color: #fff; }
+  .pd-id { text-align: center; font-size: 12px; color: var(--muted); font-family: 'Share Tech Mono', monospace; }
+  .pd-badges { display: flex; justify-content: center; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+
+  .info-row { padding: 6px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(30,42,56,.4); }
+  .info-row i { color: var(--muted); font-size: 12px; width: 14px; text-align: center; }
+  .info-key { font-size: 12px; color: var(--muted); min-width: 60px; }
+  .info-val { font-size: 13px; color: #fff; font-weight: 600; margin-left: auto; }
+  .info-val.mono { font-family: 'Share Tech Mono', monospace; font-size: 12px; }
+
+  /* ACTION GRID */
+  .action-section { padding: 10px; }
+  .action-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 6px; padding: 0 2px; }
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 10px; }
+  .act-btn {
+    padding: 7px 6px; border-radius: 5px; border: 1px solid var(--border2);
+    background: var(--card); color: var(--text); cursor: pointer;
+    font-family: 'Rajdhani', sans-serif; font-weight: 600; font-size: 12px;
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    transition: all .15s; text-transform: uppercase; letter-spacing: .5px;
+  }
+  .act-btn:hover { background: var(--border); border-color: var(--border2); color: #fff; }
+  .act-btn i { font-size: 11px; }
+  .act-btn.danger { border-color: rgba(255,51,68,.3); color: var(--red); }
+  .act-btn.danger:hover { background: rgba(255,51,68,.1); border-color: var(--red); }
+  .act-btn.warn { border-color: rgba(255,136,0,.3); color: var(--orange); }
+  .act-btn.warn:hover { background: rgba(255,136,0,.1); border-color: var(--orange); }
+  .act-btn.primary { border-color: rgba(0,170,255,.3); color: var(--accent); }
+  .act-btn.primary:hover { background: rgba(0,170,255,.1); border-color: var(--accent); }
+  .act-btn.success { border-color: rgba(0,204,102,.3); color: var(--green); }
+  .act-btn.success:hover { background: rgba(0,204,102,.1); border-color: var(--green); }
+  .act-btn.full { grid-column: 1/-1; }
+
+  /* MINI CHART BAR */
+  .mini-bars { padding: 0 14px 10px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .bar-label { font-size: 11px; color: var(--muted); min-width: 32px; }
+  .bar-track { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width .5s; }
+  .bar-val { font-size: 11px; font-family: 'Share Tech Mono', monospace; color: var(--muted); min-width: 36px; text-align: right; }
+
+  /* COLORS */
+  .c-blue { color: #4fc3f7; } .c-green { color: var(--green); }
+  .c-orange { color: var(--orange); } .c-red { color: var(--red); }
+  .c-yellow { color: var(--yellow); }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.6);
+    display: flex; align-items: center; justify-content: center; z-index: 100;
+    backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--card); border: 1px solid var(--border2);
+    border-radius: 8px; padding: 20px; width: 340px;
+    transform: translateY(10px); transition: transform .2s;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  }
+  .modal-overlay.show .modal { transform: translateY(0); }
+  .modal h3 { font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #fff; margin-bottom: 4px; }
+  .modal p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+  .modal input, .modal select, .modal textarea {
+    width: 100%; background: var(--panel); border: 1px solid var(--border2);
+    border-radius: 5px; padding: 8px 10px; color: var(--text);
+    font-family: 'Rajdhani', sans-serif; font-size: 14px; outline: none; margin-bottom: 8px;
+  }
+  .modal input:focus, .modal select:focus, .modal textarea:focus { border-color: var(--accent2); }
+  .modal textarea { resize: none; height: 70px; }
+  .modal-btns { display: flex; gap: 8px; margin-top: 10px; }
+  .modal-btns button {
+    flex: 1; padding: 8px; border-radius: 5px; border: none; cursor: pointer;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13px;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .btn-cancel { background: var(--panel); border: 1px solid var(--border2) !important; color: var(--muted); }
+  .btn-confirm { background: var(--red); color: #fff; }
+  .btn-confirm.blue { background: var(--accent2); }
+  .btn-confirm.orange { background: var(--orange); color: #000; }
+
+  /* ANNOUNCEMENT BAR */
+  .announce-bar {
+    padding: 6px 14px; background: rgba(0,170,255,.08);
+    border-top: 1px solid rgba(0,170,255,.15);
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; margin-top: auto;
+  }
+  .announce-bar i { color: var(--accent); }
+  .announce-bar input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--text); font-family: 'Rajdhani', sans-serif; font-size: 13px;
+    font-weight: 500;
+  }
+  .announce-bar button {
+    background: var(--accent2); color: #fff; border: none;
+    padding: 4px 12px; border-radius: 4px; cursor: pointer;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 12px;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+
+  select option { background: var(--card); }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="logo">tx</div>
+  <div class="sb-btn active"><i class="fa-solid fa-gauge-high"></i><span class="sb-tooltip">Dashboard</span></div>
+  <div class="sb-btn"><i class="fa-solid fa-users"></i><span class="sb-tooltip">Players</span></div>
+  <div class="sb-btn"><i class="fa-solid fa-cube"></i><span class="sb-tooltip">Resources</span></div>
+  <div class="sb-btn"><i class="fa-solid fa-scroll"></i><span class="sb-tooltip">Console</span></div>
+  <div class="divider"></div>
+  <div class="sb-btn"><i class="fa-solid fa-ban"></i><span class="sb-badge"></span><span class="sb-tooltip">Bans (3)</span></div>
+  <div class="sb-btn"><i class="fa-solid fa-clock-rotate-left"></i><span class="sb-tooltip">History</span></div>
+  <div class="sb-btn"><i class="fa-solid fa-shield-halved"></i><span class="sb-tooltip">Whitelist</span></div>
+  <div class="divider"></div>
+  <div class="sb-btn" style="margin-top:auto"><i class="fa-solid fa-gear"></i><span class="sb-tooltip">Settings</span></div>
+  <div class="sb-btn"><i class="fa-solid fa-right-from-bracket"></i><span class="sb-tooltip">Logout</span></div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="status-dot"></div>
+    <div class="server-name">MY <span>SAMP</span> SERVER</div>
+    <div class="top-stat"><i class="fa-solid fa-users"></i> <strong>47</strong> / 200</div>
+    <div class="top-stat"><i class="fa-solid fa-microchip"></i> CPU <strong>12%</strong></div>
+    <div class="top-stat"><i class="fa-solid fa-memory"></i> RAM <strong>1.2 GB</strong></div>
+    <div class="top-stat"><i class="fa-solid fa-signal"></i> <strong>18 ms</strong></div>
+    <div class="sep"></div>
+    <div class="top-btn" title="Restart Server"><i class="fa-solid fa-rotate-right"></i></div>
+    <div class="top-btn" title="Stop Server"><i class="fa-solid fa-stop"></i></div>
+    <div class="top-btn" title="Notifications"><i class="fa-solid fa-bell"></i></div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+    <!-- LEFT: PLAYER LIST -->
+    <div class="left-panel">
+      <div class="panel-header">
+        <i class="fa-solid fa-users"></i>
+        <span>Players</span>
+        <div class="ph-count">47 / 200</div>
+      </div>
+      <div class="search-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Search player, ID...">
+      </div>
+      <div class="player-list" id="playerList"></div>
+    </div>
+
+    <!-- CENTER -->
+    <div class="center-panel">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon si-blue"><i class="fa-solid fa-users"></i></div>
+          <div><div class="stat-val">47</div><div class="stat-label">Online</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-green"><i class="fa-solid fa-server"></i></div>
+          <div><div class="stat-val">99.8%</div><div class="stat-label">Uptime</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-orange"><i class="fa-solid fa-ban"></i></div>
+          <div><div class="stat-val">3</div><div class="stat-label">Bans</div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon si-red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div><div class="stat-val">1</div><div class="stat-label">Warnings</div></div>
+        </div>
+      </div>
+
+      <div class="sec-title"><i class="fa-solid fa-cube c-blue" style="font-size:11px"></i> Resources</div>
+      <div class="resource-table">
+        <div class="res-head">
+          <span>Resource</span><span>Status</span><span>CPU</span><span>RAM</span><span>Actions</span>
+        </div>
+        <div id="resTable"></div>
+      </div>
+
+      <div class="sec-title"><i class="fa-solid fa-scroll c-blue" style="font-size:11px"></i> Server Log</div>
+      <div class="log-box">
+        <div class="log-head">
+          <i class="fa-solid fa-terminal"></i><span>Live Console</span>
+          <div class="lh-right">
+            <button class="log-filter active">All</button>
+            <button class="log-filter">Join</button>
+            <button class="log-filter">Kick</button>
+            <button class="log-filter">Ban</button>
+          </div>
+        </div>
+        <div class="log-entries" id="logEntries"></div>
+      </div>
+
+      <div class="announce-bar">
+        <i class="fa-solid fa-bullhorn"></i>
+        <input type="text" placeholder="Broadcast announcement to all players...">
+        <button>Send</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: PLAYER DETAIL -->
+    <div class="right-panel">
+      <div class="p-detail">
+        <div class="pd-avatar" id="pdAvatar">?</div>
+        <div class="pd-name" id="pdName">Select a Player</div>
+        <div class="pd-id" id="pdId">ID: --</div>
+        <div class="pd-badges" id="pdBadges"></div>
+      </div>
+
+      <div id="playerInfoRows">
+        <div class="info-row"><i class="fa-solid fa-map-pin"></i><span class="info-key">Position</span><span class="info-val mono" id="pdPos">--</span></div>
+        <div class="info-row"><i class="fa-solid fa-heart"></i><span class="info-key">Health</span><span class="info-val" id="pdHealth">--</span></div>
+        <div class="info-row"><i class="fa-solid fa-shield"></i><span class="info-key">Armour</span><span class="info-val" id="pdArmour">--</span></div>
+        <div class="info-row"><i class="fa-solid fa-signal"></i><span class="info-key">Ping</span><span class="info-val mono" id="pdPing">--</span></div>
+        <div class="info-row"><i class="fa-solid fa-car"></i><span class="info-key">Vehicle</span><span class="info-val" id="pdVeh">--</span></div>
+        <div class="info-row"><i class="fa-solid fa-clock"></i><span class="info-key">Session</span><span class="info-val" id="pdSession">--</span></div>
+        <div class="info-row"><i class="fa-solid fa-globe"></i><span class="info-key">IP</span><span class="info-val mono" id="pdIp">--</span></div>
+      </div>
+
+      <div class="mini-bars" id="miniStats" style="display:none">
+        <div class="bar-row"><span class="bar-label" style="font-size:10px;color:var(--muted)">HP</span><div class="bar-track"><div class="bar-fill" id="hpBar" style="background:var(--green);width:0%"></div></div><span class="bar-val" id="hpVal">0%</span></div>
+        <div class="bar-row"><span class="bar-label" style="font-size:10px;color:var(--muted)">ARM</span><div class="bar-track"><div class="bar-fill" id="armBar" style="background:var(--accent);width:0%"></div></div><span class="bar-val" id="armVal">0%</span></div>
+      </div>
+
+      <div class="action-section" id="actionSection">
+        <div class="action-label">Actions</div>
+        <div class="action-grid">
+          <button class="act-btn primary" onclick="openModal('goto')"><i class="fa-solid fa-location-arrow"></i> Goto</button>
+          <button class="act-btn primary" onclick="openModal('bring')"><i class="fa-solid fa-person-walking-arrow-right"></i> Bring</button>
+          <button class="act-btn success" onclick="openModal('heal')"><i class="fa-solid fa-heart-pulse"></i> Heal</button>
+          <button class="act-btn" onclick="openModal('veh')"><i class="fa-solid fa-car"></i> Vehicle</button>
+          <button class="act-btn warn" onclick="openModal('warn')"><i class="fa-solid fa-triangle-exclamation"></i> Warn</button>
+          <button class="act-btn warn" onclick="openModal('freeze')"><i class="fa-solid fa-snowflake"></i> Freeze</button>
+          <button class="act-btn danger" onclick="openModal('kick')"><i class="fa-solid fa-right-from-bracket"></i> Kick</button>
+          <button class="act-btn danger" onclick="openModal('ban')"><i class="fa-solid fa-ban"></i> Ban</button>
+          <button class="act-btn full" onclick="openModal('msg')"><i class="fa-solid fa-comment"></i> Send PM</button>
+        </div>
+        <div class="action-label">Spectate / Control</div>
+        <div class="action-grid">
+          <button class="act-btn full" onclick="openModal('spec')"><i class="fa-solid fa-eye"></i> Spectate Player</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modalTitle">Action</h3>
+    <p id="modalDesc">Confirm this action.</p>
+    <div id="modalBody"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm" id="modalConfirm" onclick="closeModal()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const players = [
+  { id:1, name:'Carlos_Martinez', skin:54, ping:24, health:100, armour:50, veh:'Infernus', pos:'206.4, -1542.1', session:'02:14', ip:'192.168.1.x', admin:true },
+  { id:2, name:'Bryan_Smith', skin:72, ping:88, health:87, armour:0, veh:'None', pos:'-1203.2, 2310.5', session:'00:47', ip:'10.0.0.x' },
+  { id:3, name:'Ahmad_Farhan', skin:23, ping:142, health:34, armour:0, veh:'Sultan', pos:'1024.0, -1022.3', session:'01:30', ip:'172.16.0.x' },
+  { id:4, name:'Reza_Pratama', skin:45, ping:56, health:100, armour:100, veh:'NRG-500', pos:'2034.1, -512.8', session:'03:55', ip:'10.0.1.x' },
+  { id:5, name:'Dimas_Wahyu', skin:30, ping:204, health:1, armour:0, veh:'None', pos:'-2034.5, 1234.5', session:'00:12', ip:'192.168.2.x' },
+  { id:6, name:'Jake_Williams', skin:60, ping:18, health:100, armour:75, veh:'Maverick', pos:'512.3, -1700.2', session:'05:02', ip:'10.2.0.x' },
+  { id:7, name:'Kevin_Santosa', skin:8, ping:67, health:60, armour:0, veh:'PCJ-600', pos:'-200.0, 50.0', session:'01:00', ip:'172.20.0.x' },
+  { id:8, name:'Farid_Hassan', skin:16, ping:310, health:45, armour:20, veh:'None', pos:'800.0, 1400.0', session:'00:05', ip:'192.168.5.x' },
+];
+
+const skinColors = ['#e74c3c','#3498db','#2ecc71','#f39c12','#9b59b6','#1abc9c','#e67e22','#e91e63'];
+const resources = [
+  { name:'samp-gamemode', status:'running', cpu:'2.4%', ram:'128 MB' },
+  { name:'streamer', status:'running', cpu:'0.8%', ram:'56 MB' },
+  { name:'sscanf', status:'running', cpu:'0.1%', ram:'12 MB' },
+  { name:'mysql-async', status:'running', cpu:'1.2%', ram:'84 MB' },
+  { name:'anti-cheat', status:'stopped', cpu:'0%', ram:'0 MB' },
+  { name:'radio-system', status:'error', cpu:'0%', ram:'0 MB' },
+];
+const logs = [
+  { time:'07:34:12', type:'join', msg:'Carlos_Martinez (ID:1) connected from 192.168.1.x' },
+  { time:'07:33:50', type:'info', msg:'Server tick rate: 28.4 TPS' },
+  { time:'07:32:11', type:'kick', msg:'Dimas_Wahyu (ID:5) kicked: AFK timeout' },
+  { time:'07:30:44', type:'warn', msg:'High memory usage detected: 1.8 GB' },
+  { time:'07:29:03', type:'ban', msg:'Unknown_Player banned: Speed hack detected' },
+  { time:'07:28:30', type:'join', msg:'Jake_Williams (ID:6) connected from 10.2.0.x' },
+  { time:'07:27:55', type:'info', msg:'Gamemode loaded: SAMP Roleplay v3.2' },
+  { time:'07:26:14', type:'kick', msg:'Farid_Hassan (ID:8) warned: Insulting players' },
+];
+
+let selectedId = null;
+
+function pingClass(p) { return p < 80 ? 'ping-good' : p < 180 ? 'ping-ok' : 'ping-bad'; }
+
+function renderPlayers() {
+  const list = document.getElementById('playerList');
+  list.innerHTML = players.map(p => `
+    <div class="player-item${selectedId === p.id ? ' selected' : ''}" onclick="selectPlayer(${p.id})">
+      <span class="pid">${p.id}</span>
+      <div class="p-avatar" style="background:${skinColors[p.id%8]}20;color:${skinColors[p.id%8]};border:1px solid ${skinColors[p.id%8]}40">
+        ${p.name[0]}
+      </div>
+      <div class="p-info">
+        <div class="p-name">${p.name.replace('_',' ')}${p.admin ? ' <i class="fa-solid fa-star p-admin"></i>' : ''}</div>
+        <div class="p-sub">${p.veh !== 'None' ? p.veh : 'On foot'}</div>
+      </div>
+      <span class="p-ping ${pingClass(p.ping)}">${p.ping}</span>
+    </div>`).join('');
+}
+
+function selectPlayer(id) {
+  selectedId = id;
+  const p = players.find(x => x.id === id);
+  renderPlayers();
+  document.getElementById('pdAvatar').textContent = p.name[0];
+  document.getElementById('pdAvatar').style.borderColor = skinColors[p.id%8];
+  document.getElementById('pdName').textContent = p.name.replace('_',' ');
+  document.getElementById('pdId').textContent = `ID: ${p.id}  |  Skin: ${p.skin}`;
+  const badges = [];
+  if(p.admin) badges.push(`<span class="badge b-blue"><i class="fa-solid fa-star" style="font-size:9px"></i> Admin</span>`);
+  if(p.veh !== 'None') badges.push(`<span class="badge b-orange"><i class="fa-solid fa-car" style="font-size:9px"></i> ${p.veh}</span>`);
+  if(p.health < 30) badges.push(`<span class="badge b-red"><i class="fa-solid fa-skull" style="font-size:9px"></i> Low HP</span>`);
+  document.getElementById('pdBadges').innerHTML = badges.join('');
+  document.getElementById('pdPos').textContent = p.pos;
+  document.getElementById('pdHealth').textContent = p.health + ' HP';
+  document.getElementById('pdHealth').style.color = p.health > 60 ? 'var(--green)' : p.health > 30 ? 'var(--orange)' : 'var(--red)';
+  document.getElementById('pdArmour').textContent = p.armour + '%';
+  document.getElementById('pdPing').textContent = p.ping + ' ms';
+  document.getElementById('pdPing').style.color = p.ping < 80 ? 'var(--green)' : p.ping < 180 ? 'var(--yellow)' : 'var(--red)';
+  document.getElementById('pdVeh').textContent = p.veh;
+  document.getElementById('pdSession').textContent = p.session + 'h';
+  document.getElementById('pdIp').textContent = p.ip;
+  document.getElementById('miniStats').style.display = 'block';
+  document.getElementById('hpBar').style.width = p.health + '%';
+  document.getElementById('hpVal').textContent = p.health + '%';
+  document.getElementById('armBar').style.width = p.armour + '%';
+  document.getElementById('armVal').textContent = p.armour + '%';
+}
+
+function renderResources() {
+  const el = document.getElementById('resTable');
+  el.innerHTML = resources.map(r => `
+    <div class="res-row">
+      <span class="res-name">${r.name}</span>
+      <span class="${r.status==='running'?'badge b-green':r.status==='stopped'?'badge b-red':'badge b-orange'}">
+        <i class="fa-solid fa-circle" style="font-size:7px"></i> ${r.status}
+      </span>
+      <span class="res-mono">${r.cpu}</span>
+      <span class="res-mono">${r.ram}</span>
+      <span style="display:flex;gap:4px">
+        ${r.status!=='running' ? `<span style="cursor:pointer;color:var(--green);font-size:12px" title="Start"><i class="fa-solid fa-play"></i></span>` : `<span style="cursor:pointer;color:var(--orange);font-size:12px" title="Restart"><i class="fa-solid fa-rotate-right"></i></span>`}
+        <span style="cursor:pointer;color:var(--red);font-size:12px;margin-left:4px" title="Stop"><i class="fa-solid fa-stop"></i></span>
+      </span>
+    </div>`).join('');
+}
+
+function renderLogs() {
+  const el = document.getElementById('logEntries');
+  el.innerHTML = logs.map(l => `
+    <div class="log-entry">
+      <span class="log-time">${l.time}</span>
+      <span class="log-type lt-${l.type}">[${l.type.toUpperCase()}]</span>
+      <span class="log-msg">${l.msg}</span>
+    </div>`).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+const modalCfg = {
+  kick: { title:'Kick Player', desc:'Remove the selected player from the server.', color:'', body:`<input type="text" placeholder="Reason for kick...">`, confirm:'Kick Player', cls:'' },
+  ban: { title:'Ban Player', desc:'Permanently ban the selected player.', color:'', body:`<input type="text" placeholder="Reason for ban..."><select><option>Permanent</option><option>1 Day</option><option>7 Days</option><option>30 Days</option></select>`, confirm:'Ban Player', cls:'' },
+  warn: { title:'Warn Player', desc:'Issue a formal warning.', color:'orange', body:`<input type="text" placeholder="Warning message...">`, confirm:'Send Warning', cls:'orange' },
+  freeze: { title:'Freeze Player', desc:'Prevent player from moving.', color:'', body:`<select><option>Freeze (30s)</option><option>Freeze (60s)</option><option>Unfreeze</option></select>`, confirm:'Apply', cls:'blue' },
+  goto: { title:'Goto Player', desc:'Teleport yourself to the selected player.', color:'', body:'', confirm:'Teleport', cls:'blue' },
+  bring: { title:'Bring Player', desc:'Teleport player to your location.', color:'', body:'', confirm:'Bring', cls:'blue' },
+  heal: { title:'Heal Player', desc:'Restore player health and armour.', color:'', body:`<select><option>Full HP + Armour</option><option>Full HP only</option><option>Full Armour only</option></select>`, confirm:'Heal', cls:'blue' },
+  veh: { title:'Give Vehicle', desc:'Spawn a vehicle for the player.', color:'', body:`<input type="text" placeholder="Vehicle name or ID...">`, confirm:'Spawn', cls:'blue' },
+  msg: { title:'Send Private Message', desc:'Send a message directly to this player.', color:'', body:`<textarea placeholder="Your message..."></textarea>`, confirm:'Send', cls:'blue' },
+  spec: { title:'Spectate Player', desc:'Enter spectator mode on the selected player.', color:'', body:'', confirm:'Spectate', cls:'blue' },
+};
+
+function openModal(type) {
+  if(!selectedId && type !== 'spec') { return; }
+  const cfg = modalCfg[type];
+  document.getElementById('modalTitle').textContent = cfg.title;
+  document.getElementById('modalDesc').textContent = cfg.desc;
+  document.getElementById('modalBody').innerHTML = cfg.body;
+  const btn = document.getElementById('modalConfirm');
+  btn.textContent = cfg.confirm;
+  btn.className = 'btn-confirm ' + (cfg.cls||'');
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal() { document.getElementById('modal').classList.remove('show'); }
+document.getElementById('modal').addEventListener('click', e => { if(e.target===e.currentTarget) closeModal(); });
+
+document.querySelectorAll('.log-filter').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.log-filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+renderPlayers(); renderResources(); renderLogs();
+</script>
+</body>
+</html>

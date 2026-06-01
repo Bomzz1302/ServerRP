@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimalist Clean Speedometer CEF</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Orbitron:wght@700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: transparent;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Container: Simple Box dengan Border Neon Tipis */
+        .speedo-container {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            width: 300px;
+            background: rgba(10, 12, 18, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-top: 2px solid #00f2fe;
+            /* Garis neon atas saja */
+            border-radius: 0 0 12px 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            padding: 18px;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Baris Atas: Nama Mobil & Status Toggles */
+        .row-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .car-name {
+            font-size: 16px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #ffffff;
+        }
+
+        .status-box {
+            display: flex;
+            gap: 8px;
+        }
+
+        .status-node {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            color: rgba(255, 255, 255, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        /* Style saat aktif */
+        .status-node.active-lock {
+            color: #ff4757;
+            background: rgba(255, 71, 87, 0.15);
+        }
+
+        .status-node.active-belt {
+            color: #2ed573;
+            background: rgba(46, 213, 115, 0.15);
+        }
+
+        /* Baris Tengah: Angka Speedometer */
+        .row-middle {
+            display: flex;
+            align-items: baseline;
+            justify-content: flex-start;
+            padding: 5px 0;
+        }
+
+        .speed-display {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 52px;
+            font-weight: 900;
+            line-height: 1;
+            color: #ffffff;
+        }
+
+        .speed-unit {
+            font-size: 12px;
+            font-weight: 700;
+            color: #00f2fe;
+            margin-left: 6px;
+            letter-spacing: 1px;
+        }
+
+        /* Baris Bawah: Indikator Stats */
+        .row-bottom {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .bar-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .bar-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: #a0a5b5;
+        }
+
+        .bar-line-bg {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 2px;
+        }
+
+        .bar-line-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 2px;
+            transition: width 0.1s ease;
+        }
+
+        #fill-fuel {
+            background: #00f2fe;
+            box-shadow: 0 0 8px #00f2fe;
+        }
+
+        #fill-engine {
+            background: #ff4757;
+            box-shadow: 0 0 8px #ff4757;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="speedo-container" id="speedo-clean" style="display: none;">
+        <div class="row-top">
+            <div class="car-name" id="car-title">Sultan</div>
+            <div class="status-box">
+                <div class="status-node" id="node-lock">LOCK</div>
+                <div class="status-node" id="node-belt">BELT</div>
+            </div>
+        </div>
+
+        <div class="row-middle">
+            <span class="speed-display" id="car-speed">000</span>
+            <span class="speed-unit">KM/H</span>
+        </div>
+
+        <div class="row-bottom">
+            <div class="bar-group">
+                <div class="bar-info">
+                    <span>Fuel</span>
+                    <span id="val-fuel">0%</span>
+                </div>
+                <div class="bar-line-bg">
+                    <div class="bar-line-fill" id="fill-fuel"></div>
+                </div>
+            </div>
+            <div class="bar-group">
+                <div class="bar-info">
+                    <span>Engine</span>
+                    <span id="val-engine">0%</span>
+                </div>
+                <div class="bar-line-bg">
+                    <div class="bar-line-fill" id="fill-engine"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateSpeedometer(speed, fuel, health, vehName, lock, belt) {
+            // Tampilkan UI
+            document.getElementById('speedo-clean').style.display = 'flex';
+
+            // Set data teks & angka
+            document.getElementById('car-speed').innerText = String(speed).padStart(3, '0');
+            document.getElementById('car-title').innerText = vehName;
+
+            // Set progress bars
+            document.getElementById('fill-fuel').style.width = fuel + '%';
+            document.getElementById('val-fuel').innerText = fuel + '%';
+
+            let healthPercent = Math.max(0, Math.min(100, Math.floor(health / 10)));
+            document.getElementById('fill-engine').style.width = healthPercent + '%';
+            document.getElementById('val-engine').innerText = healthPercent + '%';
+
+            // Set status (1 = aktif, 0 = mati)
+            if (lock === 1) document.getElementById('node-lock').classList.add('active-lock');
+            else document.getElementById('node-lock').classList.remove('active-lock');
+
+            if (belt === 1) document.getElementById('node-belt').classList.add('active-belt');
+            else document.getElementById('node-belt').classList.remove('active-belt');
+        }
+
+        function hideSpeedometer() {
+            document.getElementById('speedo-clean').style.display = 'none';
+        }
+
+        // DEMO TEST (Silakan hapus bagian ini di server)
+        setTimeout(() => {
+            updateSpeedometer(95, 60, 1000, "Elegy", 1, 1);
+        }, 500);
+    </script>
+</body>
+
+</html>

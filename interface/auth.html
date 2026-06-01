@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AUTH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070708;
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #e6e6e8;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :root {
+      --bg: #070708;
+      --panel: #0c0c0e;
+      --panel2: #141417;
+      --b1: rgba(255, 255, 255, .07);
+      --b2: rgba(255, 255, 255, .12);
+      --b3: rgba(255, 255, 255, .22);
+      --tx: #ececee;
+      --tx2: #8a8a92;
+      --tx3: #5a5a62;
+      --accent: #7fb135;
+      /* muted economy green */
+      --accent-soft: rgba(127, 177, 53, .14);
+      --danger: #e0566a;
+    }
+
+    .root {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      position: fixed;
+      inset: 0;
+    }
+
+    /* ===== LEFT / STAGE ===== */
+    .stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 64px;
+    }
+
+    .stage-bg {
+      position: absolute;
+      inset: 0;
+      background: url('./bg.png') center/cover no-repeat;
+      z-index: 0;
+    }
+
+    .stage-shade {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(90deg, rgba(7, 7, 8, .92) 0%, rgba(7, 7, 8, .55) 40%, rgba(7, 7, 8, .35) 65%, rgba(7, 7, 8, .6) 100%);
+    }
+
+    .stage-vig {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: radial-gradient(ellipse 90% 90% at 40% 50%, transparent 40%, rgba(0, 0, 0, .7) 100%);
+      pointer-events: none;
+    }
+
+    .stage-inner {
+      position: relative;
+      z-index: 3;
+      max-width: 640px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--tx2);
+      margin-bottom: 14px;
+      animation: rise .7s cubic-bezier(.16, 1, .3, 1) both .1s;
+    }
+
+    .brand {
+      font-size: clamp(46px, 6.4vw, 92px);
+      font-weight: 700;
+      line-height: .95;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #fff;
+      animation: rise .7s cubic-bezier(.16, 1, .3, 1) both .2s;
+    }
+
+    .brand-line {
+      width: 56px;
+      height: 2px;
+      background: rgba(255, 255, 255, .5);
+      margin: 24px 0 36px;
+      animation: grow .9s cubic-bezier(.16, 1, .3, 1) both .35s;
+      transform-origin: left;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(22px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    @keyframes grow {
+      from {
+        transform: scaleX(0)
+      }
+
+      to {
+        transform: scaleX(1)
+      }
+    }
+
+    /* feature card / carousel */
+    .carousel {
+      width: 380px;
+      max-width: 100%;
+      animation: rise .7s cubic-bezier(.16, 1, .3, 1) both .45s;
+    }
+
+    .card {
+      border: 1px solid var(--b1);
+      border-radius: 6px;
+      overflow: hidden;
+      background: rgba(11, 11, 13, .9);
+    }
+
+    .card-top {
+      height: 128px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 14px;
+      background: linear-gradient(135deg, rgba(127, 177, 53, .5), rgba(40, 52, 18, .15));
+    }
+
+    .card-top::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 40%, rgba(10, 10, 12, .85));
+    }
+
+    .card-badge {
+      position: relative;
+      z-index: 1;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #dfeccb;
+      background: rgba(0, 0, 0, .45);
+      border: 1px solid rgba(255, 255, 255, .12);
+      padding: 5px 10px;
+      border-radius: 3px;
+    }
+
+    .card-body {
+      padding: 18px;
+    }
+
+    .card-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .card-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--tx2);
+      margin-bottom: 18px;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--b1);
+      border: 1px solid var(--b1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .cg-item {
+      background: var(--panel);
+      padding: 12px 14px;
+    }
+
+    .cg-item h5 {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--tx);
+      margin-bottom: 3px;
+    }
+
+    .cg-item p {
+      font-size: 11px;
+      color: var(--tx3);
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .dot {
+      width: 22px;
+      height: 3px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, .18);
+      cursor: pointer;
+      transition: background .3s, width .3s;
+    }
+
+    .dot.active {
+      background: rgba(255, 255, 255, .75);
+      width: 30px;
+    }
+
+    /* ===== RIGHT PANEL ===== */
+    .panel {
+      width: 380px;
+      flex-shrink: 0;
+      background: #0a0a0c;
+      border-left: 1px solid var(--b1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 46px 34px 34px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(14px);
+      transition: opacity .32s ease, transform .32s ease;
+    }
+
+    .page.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .p-tag {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--tx2);
+      margin-bottom: 10px;
+    }
+
+    .p-title {
+      font-size: 26px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .p-sub {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--tx2);
+      margin-bottom: 26px;
+      max-width: 300px;
+    }
+
+    .body {
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--b2) transparent;
+      margin: 0 -6px;
+      padding: 0 6px;
+    }
+
+    .body::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .body::-webkit-scrollbar-thumb {
+      background: var(--b2);
+      border-radius: 4px;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .fwrap {
+      position: relative;
+    }
+
+    .ficon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--tx3);
+      display: flex;
+      pointer-events: none;
+      transition: color .2s;
+    }
+
+    .feye {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--tx3);
+      display: flex;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 2px;
+    }
+
+    .feye:hover {
+      color: var(--tx);
+    }
+
+    input,
+    select {
+      width: 100%;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid var(--b1);
+      border-radius: 4px;
+      color: var(--tx);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 13px 14px 13px 40px;
+      outline: none;
+      transition: border-color .2s, background .2s;
+    }
+
+    input::placeholder {
+      color: var(--tx3);
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--b3);
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .fwrap:focus-within .ficon {
+      color: var(--tx);
+    }
+
+    input[type=password] {
+      padding-right: 42px;
+      letter-spacing: 2px;
+    }
+
+    input.samp-locked {
+      opacity: .5;
+      cursor: not-allowed;
+      pointer-events: none;
+      border-style: dashed;
+    }
+
+    .samp-note {
+      font-size: 10.5px;
+      color: var(--tx3);
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .samp-note svg {
+      opacity: .6;
+    }
+
+    input[type=date]::-webkit-calendar-picker-indicator {
+      filter: invert(.55);
+      cursor: pointer;
+    }
+
+    select {
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      padding-left: 14px;
+      background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238a8a92' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+
+    select option {
+      background: var(--panel2);
+    }
+
+    .flabel {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--tx3);
+      margin-bottom: 7px;
+      display: block;
+    }
+
+    .fhint {
+      font-size: 11px;
+      color: var(--tx3);
+      margin-top: 7px;
+    }
+
+    .ferr {
+      font-size: 11px;
+      color: var(--danger);
+      margin-top: 7px;
+      display: none;
+    }
+
+    .ferr.show {
+      display: block;
+    }
+
+    .link {
+      font-size: 12px;
+      color: var(--tx2);
+      text-align: right;
+      margin-top: -4px;
+      margin-bottom: 4px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      width: 100%;
+      display: block;
+      transition: color .2s;
+    }
+
+    .link:hover {
+      color: var(--tx);
+    }
+
+    .alert {
+      display: none;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 11px 13px;
+      border-radius: 4px;
+      font-size: 12px;
+      line-height: 1.4;
+      margin-bottom: 16px;
+    }
+
+    .alert.show {
+      display: flex;
+    }
+
+    .alert.err {
+      background: rgba(224, 86, 106, .08);
+      border: 1px solid rgba(224, 86, 106, .25);
+      color: var(--danger);
+    }
+
+    .alert.ok {
+      background: var(--accent-soft);
+      border: 1px solid rgba(127, 177, 53, .3);
+      color: #a9d36a;
+    }
+
+    .str-bar {
+      height: 3px;
+      background: var(--b1);
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 9px;
+    }
+
+    .str-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 3px;
+      transition: width .4s ease, background .4s;
+    }
+
+    .actions {
+      flex-shrink: 0;
+      padding-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform .15s ease, background .2s, border-color .2s, color .2s;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn:active {
+      transform: scale(.99);
+    }
+
+    .btn-primary {
+      background: #f2f2f3;
+      color: #0a0a0b;
+    }
+
+    .btn-primary:hover {
+      background: #fff;
+    }
+
+    .btn-primary:disabled {
+      opacity: .4;
+      cursor: default;
+    }
+
+    .btn-primary.loading {
+      color: transparent;
+    }
+
+    .btn-primary.loading::after {
+      content: '';
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(0, 0, 0, .25);
+      border-top-color: #0a0a0b;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation: spin .6s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: translate(-50%, -50%) rotate(360deg)
+      }
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, .03);
+      color: var(--tx);
+      border: 1px solid var(--b2);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, .07);
+      border-color: var(--b3);
+    }
+
+    .btn-dim {
+      background: rgba(255, 255, 255, .05);
+      color: var(--tx2);
+      border: 1px solid var(--b1);
+    }
+
+    .btn-dim:hover:not(:disabled) {
+      background: rgba(255, 255, 255, .09);
+      color: var(--tx);
+    }
+
+    .btn-dim:disabled {
+      opacity: .45;
+      cursor: default;
+    }
+
+    .or {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0;
+      color: var(--tx3);
+      font-size: 10px;
+      letter-spacing: 2px;
+    }
+
+    .or::before,
+    .or::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--b1);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .btn-row .btn {
+      flex: 1;
+      width: auto;
+    }
+
+    .status {
+      border: 1px solid var(--b1);
+      border-radius: 4px;
+      padding: 13px 14px;
+      font-size: 12px;
+      color: var(--tx2);
+      margin-bottom: 16px;
+      background: rgba(255, 255, 255, .02);
+    }
+
+    .status.sel {
+      border-color: rgba(127, 177, 53, .3);
+      color: #a9d36a;
+      background: var(--accent-soft);
+    }
+
+    /* slots */
+    .slots {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slot {
+      border: 1px solid var(--b1);
+      border-radius: 6px;
+      padding: 16px;
+      cursor: pointer;
+      position: relative;
+      transition: border-color .2s, background .2s;
+      background: rgba(255, 255, 255, .015);
+    }
+
+    .slot:hover:not(.empty) {
+      border-color: var(--b2);
+      background: rgba(255, 255, 255, .04);
+    }
+
+    .slot.selected {
+      border-color: rgba(255, 255, 255, .35);
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .slot.empty {
+      cursor: default;
+    }
+
+    .slot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .slot-num {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--tx3);
+    }
+
+    .slot-badge {
+      font-size: 8px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 3px;
+    }
+
+    .slot-badge.loaded {
+      background: var(--accent-soft);
+      color: #a9d36a;
+      border: 1px solid rgba(127, 177, 53, .25);
+    }
+
+    .slot-badge.empty {
+      background: rgba(255, 255, 255, .04);
+      color: var(--tx3);
+      border: 1px solid var(--b1);
+    }
+
+    .slot-name {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .slot-name.dim {
+      font-weight: 600;
+      color: var(--tx2);
+    }
+
+    .slot-desc {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--tx3);
+      margin-bottom: 12px;
+    }
+
+    .slot-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--b1);
+      border: 1px solid var(--b1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .sm {
+      background: var(--panel);
+      padding: 9px 12px;
+    }
+
+    .sm-val {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--tx);
+    }
+
+    .sm-key {
+      font-size: 8px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--tx3);
+      margin-top: 2px;
+    }
+
+    .skin-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .skin {
+      border: 1.5px solid var(--b1);
+      border-radius: 5px;
+      overflow: hidden;
+      cursor: pointer;
+      background: rgba(255, 255, 255, .02);
+      transition: border-color .2s, transform .2s;
+      position: relative;
+    }
+
+    .skin:hover {
+      border-color: var(--b3);
+      transform: scale(1.04);
+      z-index: 1;
+    }
+
+    .skin.selected {
+      border-color: #fff;
+    }
+
+    .skin.selected::after {
+      content: '';
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .skin-img {
+      width: 100%;
+      aspect-ratio: 1/1.25;
+      background: var(--panel2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .skin-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+
+    .skin-id {
+      font-size: 9px;
+      color: var(--tx3);
+      text-align: center;
+      padding: 4px;
+      border-top: 1px solid var(--b1);
+    }
+
+    /* success */
+    .success {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+    }
+
+    .suc-ring {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 2px solid rgba(127, 177, 53, .35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pop .5s cubic-bezier(.34, 1.56, .64, 1) both;
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(0)
+      }
+
+      to {
+        transform: scale(1)
+      }
+    }
+
+    .suc-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .suc-sub {
+      font-size: 12.5px;
+      color: var(--tx2);
+      max-width: 220px;
+      line-height: 1.6;
+    }
+
+    .spawn-track {
+      width: 180px;
+      height: 2px;
+      background: var(--b1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .spawn-fill {
+      height: 100%;
+      width: 0;
+      background: #fff;
+      transition: width 2.6s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .spawn-lbl {
+      font-size: 8px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--tx3);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(3, 3, 5, .86);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+
+    .overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 560px;
+      max-width: calc(100% - 48px);
+      max-height: calc(100% - 80px);
+      background: var(--panel);
+      border: 1px solid var(--b1);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(14px) scale(.98);
+      transition: transform .28s cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .overlay.show .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-top {
+      height: 96px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(127, 177, 53, .45), rgba(40, 52, 18, .1));
+    }
+
+    .modal-top::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 30%, var(--panel));
+    }
+
+    .modal-tag {
+      position: relative;
+      z-index: 1;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #dfeccb;
+      background: rgba(0, 0, 0, .45);
+      border: 1px solid rgba(255, 255, 255, .12);
+      padding: 5px 10px;
+      border-radius: 3px;
+    }
+
+    .modal-body {
+      padding: 24px 28px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--b2) transparent;
+    }
+
+    .modal-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .modal-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .modal-body::-webkit-scrollbar-thumb {
+      background: var(--b2);
+      border-radius: 6px;
+    }
+
+    .modal-body::-webkit-scrollbar-thumb:hover {
+      background: var(--b3);
+    }
+
+    .modal-body .p-tag {
+      margin-bottom: 8px;
+    }
+
+    .modal-body .p-title {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+
+    .modal-body .p-sub {
+      margin-bottom: 22px;
+      max-width: none;
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .modal-foot {
+      display: flex;
+      gap: 10px;
+      padding: 18px 28px 26px;
+      border-top: 1px solid var(--b1);
+    }
+
+    .modal-foot .btn {
+      flex: 1;
+    }
+
+    .discord-info {
+      display: block;
+      padding: 11px 13px;
+      border-radius: 4px;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      background: rgba(88, 101, 242, .08);
+      border: 1px solid rgba(88, 101, 242, .25);
+      color: #a5adf5;
+    }
+
+    #fadeout {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #070708;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+    }
+
+    #fadeout.fade {
+      opacity: 1;
+      pointer-events: all;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="fadeout"></div>
+
+  <div class="root">
+
+    <div class="stage">
+      <div class="stage-bg"></div>
+      <div class="stage-shade"></div>
+      <div class="stage-vig"></div>
+      <div class="stage-inner">
+        <div class="eyebrow" id="stage-eyebrow">Welcome back</div>
+        <div class="brand">Invision<br>Roleplay</div>
+        <div class="brand-line"></div>
+
+        <div class="carousel">
+          <div class="card">
+            <div class="card-top"><span class="card-badge" id="card-badge">Economy</span></div>
+            <div class="card-body">
+              <div class="card-title" id="card-title">Jobs &amp; Economy</div>
+              <div class="card-desc" id="card-desc">Work your way up from nothing. Take on legal jobs, run a business,
+                and build your wealth.</div>
+              <div class="card-grid" id="card-grid"></div>
+            </div>
+          </div>
+          <div class="dots" id="dots"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="page active" id="pg-login">
+        <div class="p-tag">Sign in</div>
+        <div class="p-title">Sign in</div>
+        <div class="p-sub">Log in to your Invision Roleplay account.</div>
+        <div class="body">
+          <div class="alert err" id="login-alert"></div>
+          <div class="field">
+            <div class="fwrap">
+              <span class="ficon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </span>
+              <input type="text" id="login-user" placeholder="Username" autocomplete="off" readonly
+                class="samp-locked" />
+            </div>
+            <div class="samp-note">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              Username diambil otomatis dari SA:MP, tidak bisa diubah.
+            </div>
+          </div>
+          <div class="field">
+            <div class="fwrap">
+              <span class="ficon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </span>
+              <input type="password" id="login-pwd" placeholder="Password" autocomplete="off" />
+              <button class="feye" type="button" data-eye="login-pwd" aria-label="Show password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+            <div class="ferr" id="login-err"></div>
+          </div>
+          <button class="link" onclick="cefEmit('auth:forgot')">Forgot password?</button>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-login" onclick="doLogin()">Sign in</button>
+          <div id="register-sep" class="or" style="display:none;">OR</div>
+          <button class="btn btn-ghost" id="btn-goto-register" onclick="showPage('pg-register')"
+            style="display:none;">Create account</button>
+        </div>
+      </div>
+
+      <div class="page" id="pg-register">
+        <div class="p-tag">New account</div>
+        <div class="p-title">Create account</div>
+        <div class="p-sub">Register a new Invision Roleplay account, then pick your character.</div>
+        <div class="body">
+          <div class="alert err" id="reg-alert"></div>
+          <div class="field">
+            <div class="fwrap">
+              <span class="ficon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+              </span>
+              <input type="text" id="reg-user" placeholder="Username" autocomplete="off" readonly class="samp-locked" />
+            </div>
+            <div class="samp-note">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              Username diambil otomatis dari SA:MP, tidak bisa diubah.
+            </div>
+          </div>
+          <div class="discord-info">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              style="display:inline;vertical-align:middle;flex-shrink:0;margin-right:8px;">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg><span>Kamu perlu code Discord dari server kami untuk mendaftar. Ketik <strong
+                style="color:#c9cefc;">/getcode</strong> di server Discord Invision Roleplay.</span>
+          </div>
+          <div class="field">
+            <div class="fwrap">
+              <span class="ficon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path
+                    d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z" />
+                </svg>
+              </span>
+              <input type="text" id="reg-discord-code" placeholder="Discord code (ex: ABC123)" maxlength="12"
+                autocomplete="off" style="text-transform:uppercase;letter-spacing:2px;" />
+            </div>
+            <div class="ferr" id="reg-discord-err"></div>
+          </div>
+          <div class="field">
+            <div class="fwrap">
+              <span class="ficon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+              </span>
+              <input type="password" id="reg-pwd" placeholder="Password (min. 6 characters)"
+                oninput="checkStr(this.value)" autocomplete="off" />
+              <button class="feye" type="button" data-eye="reg-pwd" aria-label="Show password">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+            <div class="str-bar">
+              <div class="str-fill" id="str-fill"></div>
+            </div>
+            <div class="ferr" id="reg-err"></div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-reg" onclick="doRegister()">Create account</button>
+          <button class="btn btn-ghost" onclick="showPage('pg-login')">Back to sign in</button>
+        </div>
+      </div>
+
+      <div class="page" id="pg-charselect">
+        <div class="p-tag">Character selection</div>
+        <div class="p-title">Your Slots</div>
+        <div class="p-sub">Pick a saved character or create a new one. Names are validated before the final create step.
+        </div>
+        <div class="status" id="char-status">No character selected yet.</div>
+        <div class="body">
+          <div class="slots" id="slot-list"></div>
+        </div>
+        <div class="actions">
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="btn-newchar" onclick="goCreateChar()">Create Character</button>
+            <button class="btn btn-dim" id="btn-spawn" onclick="doSpawn()" disabled>Spawn Character</button>
+          </div>
+          <button class="btn btn-dim" onclick="showPage('pg-login')">Back To Login</button>
+        </div>
+      </div>
+
+      <div class="page" id="pg-success">
+        <div class="success">
+          <div class="suc-ring">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#a9d36a" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+          <div class="suc-title" id="suc-title">Success</div>
+          <div class="suc-sub" id="suc-sub">Spawning character into the world...</div>
+          <div class="spawn-track">
+            <div class="spawn-fill" id="spawn-fill"></div>
+          </div>
+          <div class="spawn-lbl">Connecting to world</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="overlay" id="create-overlay">
+    <div class="modal">
+      <div class="modal-top"><span class="modal-tag" id="modal-tag">New character</span></div>
+      <div class="modal-body" id="modal-step-1">
+        <div class="p-tag">Identity setup</div>
+        <div class="p-title">Create Character</div>
+        <div class="p-sub">Build a new roleplay identity. Name validation happens here before you move on to picking a
+          skin.</div>
+        <div class="alert err" id="create-alert"></div>
+        <div class="field">
+          <span class="flabel">Character name</span>
+          <div class="fwrap">
+            <span class="ficon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </span>
+            <input type="text" id="cr-name" placeholder="Example: John_Doe" maxlength="24" autocomplete="off" />
+          </div>
+          <div class="fhint">3 to 24 characters. Use letters, numbers, and underscores only.</div>
+          <div class="ferr" id="cr-name-err"></div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <span class="flabel">Gender</span>
+            <select id="cr-gender">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="flabel">Date of birth</span>
+            <input type="date" id="cr-dob" max="2006-01-01" value="1990-01-01" style="padding-left:14px;" />
+          </div>
+        </div>
+        <div class="field">
+          <span class="flabel">Origin / background</span>
+          <input type="text" id="cr-origin" placeholder="Optional background or hometown" maxlength="60"
+            style="padding-left:14px;" />
+        </div>
+      </div>
+
+      <div class="modal-body" id="modal-step-2" style="display:none;">
+        <div class="p-tag">Appearance</div>
+        <div class="p-title">Choose a skin</div>
+        <div class="p-sub">Select the look for your new character.</div>
+        <div class="skin-grid" id="skin-grid"></div>
+      </div>
+
+      <div class="modal-foot" id="modal-foot-1">
+        <button class="btn btn-dim" onclick="closeCreate()">Cancel</button>
+        <button class="btn btn-primary" id="btn-cr-next" onclick="goPickSkin()">Continue</button>
+      </div>
+      <div class="modal-foot" id="modal-foot-2" style="display:none;">
+        <button class="btn btn-dim" onclick="backToStep1()">Back</button>
+        <button class="btn btn-primary" id="btn-create-final" onclick="doCreateChar()">Create Character</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let ucpName = '', submitted = false, selectedSlot = -1, selectedSkin = 0, slotNames = ['', '', '', ''];
+
+    const MALE_SKINS = [0, 1, 2, 3, 4, 5, 6, 7, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 33, 34, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 57, 58, 59, 60, 61, 62, 66, 67, 68, 71, 72, 73, 78, 79, 80, 81, 82, 83, 84, 86, 94, 95, 96, 97, 98];
+    const FEMALE_SKINS = [9, 10, 11, 12, 13, 31, 40, 41, 53, 54, 55, 56, 63, 64, 65, 69, 70, 75, 76, 77, 85, 87, 88, 89, 90, 91, 92, 93];
+    const SKIN_IMG = id => `https://assets.open.mp/assets/images/skins/${id}.png`;
+
+    const SLIDES = [
+      {
+        badge: 'Economy', title: 'Jobs & Economy', desc: 'Work your way up from nothing. Take on legal jobs, run a business, and build your wealth.',
+        items: [['Delivery Driver', 'Earn per route'], ['Mechanic Shop', 'Repair players'], ['Business Owner', 'Run storefronts'], ['Paycheck', 'Regular income']]
+      },
+      {
+        badge: 'Identity', title: 'Be Whoever', desc: 'Create your own story with custom characters, looks, and backgrounds across multiple slots.',
+        items: [['4 Slots', 'Per account'], ['Custom Skin', 'Pick your look'], ['Backstory', 'Origin & DOB'], ['Fresh Start', 'Clean identity']]
+      },
+      {
+        badge: 'Community', title: 'Live The City', desc: 'Thousands of active players, factions, and events happening across the map every day.',
+        items: [['Factions', 'Join a crew'], ['Events', 'Weekly drops'], ['Housing', 'Own property'], ['Vehicles', 'Build a garage']]
+      },
+      {
+        badge: 'Server', title: 'Always Online', desc: 'Stable, high-performance roleplay with fast spawns and round-the-clock uptime.',
+        items: [['99.8%', 'Uptime'], ['24ms', 'Latency'], ['Quick Spawn', 'Jump right in'], ['Anti-cheat', 'Fair play']]
+      },
+    ];
+    let slideIdx = 0, slideTimer = null;
+
+    function renderSlide(i) {
+      const s = SLIDES[i];
+      document.getElementById('card-badge').textContent = s.badge;
+      document.getElementById('card-title').textContent = s.title;
+      document.getElementById('card-desc').textContent = s.desc;
+      document.getElementById('card-grid').innerHTML = s.items.map(it =>
+        `<div class="cg-item"><h5>${it[0]}</h5><p>${it[1]}</p></div>`).join('');
+      document.querySelectorAll('.dot').forEach((d, j) => d.classList.toggle('active', j === i));
+    }
+    function initCarousel() {
+      const dots = document.getElementById('dots');
+      dots.innerHTML = SLIDES.map((_, i) => `<div class="dot${i === 0 ? ' active' : ''}" data-i="${i}"></div>`).join('');
+      dots.querySelectorAll('.dot').forEach(d => d.onclick = () => { slideIdx = +d.dataset.i; renderSlide(slideIdx); restartTimer(); });
+      renderSlide(0);
+      restartTimer();
+    }
+    function restartTimer() {
+      clearInterval(slideTimer);
+      slideTimer = setInterval(() => { slideIdx = (slideIdx + 1) % SLIDES.length; renderSlide(slideIdx); }, 5000);
+    }
+    initCarousel();
+
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === id));
+      const eb = document.getElementById('stage-eyebrow');
+      if (id === 'pg-charselect') eb.textContent = 'Choose your identity';
+      else if (id === 'pg-register') eb.textContent = 'Join the city';
+      else eb.textContent = 'Welcome back';
+    }
+
+    function setAccountExists(exists) {
+      const sep = document.getElementById('register-sep');
+      const btn = document.getElementById('btn-goto-register');
+      if (!exists) {
+        sep.style.display = '';
+        btn.style.display = '';
+      } else {
+        sep.style.display = 'none';
+        btn.style.display = 'none';
+      }
+    }
+
+    document.querySelectorAll('.feye').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const inp = document.getElementById(btn.dataset.eye);
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+    });
+
+    document.getElementById('reg-discord-code').addEventListener('input', function () {
+      const pos = this.selectionStart;
+      this.value = this.value.toUpperCase();
+      this.setSelectionRange(pos, pos);
+    });
+
+    function showAlert(id, type, txt) { const e = document.getElementById(id); e.textContent = txt; e.className = 'alert ' + type + ' show'; }
+    function clearAlert(id) { const e = document.getElementById(id); if (e) { e.textContent = ''; e.className = 'alert ' + (e.classList.contains('ok') ? 'ok' : 'err'); } }
+    function showFErr(id, txt) { const e = document.getElementById(id); e.textContent = txt; e.classList.add('show'); }
+    function clearFErr(id) { const e = document.getElementById(id); e.textContent = ''; e.classList.remove('show'); }
+    function setLoading(id, v) { const b = document.getElementById(id); b.classList.toggle('loading', v); b.disabled = v; }
+
+    function buildSlots(names) {
+      slotNames = names; selectedSlot = -1;
+      const list = document.getElementById('slot-list');
+      list.innerHTML = '';
+      let autoSel = -1;
+      for (let i = 0; i < 4; i++) {
+        const name = names[i] || '', loaded = name.length > 0;
+        if (loaded && autoSel === -1) autoSel = i;
+        const el = document.createElement('div');
+        el.className = 'slot' + (loaded ? '' : ' empty');
+        el.id = 'slot-' + i;
+        el.innerHTML = `
+      <div class="slot-head">
+        <span class="slot-num">Slot 0${i + 1}</span>
+        <span class="slot-badge ${loaded ? 'loaded' : 'empty'}">${loaded ? 'Loaded' : 'Empty'}</span>
+      </div>
+      <div class="slot-name ${loaded ? '' : 'dim'}">${loaded ? name : 'New Character'}</div>
+      <div class="slot-desc">${loaded ? 'Continue this saved identity and jump back into the city instantly.' : 'Start a fresh roleplay identity in this available slot.'}</div>
+      <div class="slot-meta">
+        <div class="sm"><div class="sm-val">${loaded ? '0m' : 'Open'}</div><div class="sm-key">${loaded ? 'Playtime' : 'Availability'}</div></div>
+        <div class="sm"><div class="sm-val">${loaded ? 'ID ' + (i + 1) : 'Create'}</div><div class="sm-key">${loaded ? 'Character' : 'Action'}</div></div>
+      </div>`;
+        if (loaded) el.onclick = () => selectSlot(i);
+        else el.onclick = () => { if (!names.every(n => n.length > 0)) goCreateChar(); };
+        list.appendChild(el);
+      }
+      if (autoSel >= 0) selectSlot(autoSel); else updateStatus();
+      const allFull = names.every(n => n.length > 0);
+      const nc = document.getElementById('btn-newchar');
+      nc.disabled = allFull;
+      nc.textContent = allFull ? 'Slots Full' : 'Create Character';
+    }
+    function selectSlot(i) {
+      selectedSlot = i;
+      document.querySelectorAll('.slot').forEach((s, j) => s.classList.toggle('selected', j === i));
+      updateStatus();
+    }
+    function updateStatus() {
+      const st = document.getElementById('char-status');
+      const spawn = document.getElementById('btn-spawn');
+      if (selectedSlot >= 0 && slotNames[selectedSlot]) {
+        st.textContent = `${slotNames[selectedSlot]} selected. Press Spawn Character to continue.`;
+        st.classList.add('sel');
+        spawn.disabled = false;
+      } else {
+        st.textContent = 'No character selected yet.';
+        st.classList.remove('sel');
+        spawn.disabled = true;
+      }
+    }
+
+    function buildSkins(gender) {
+      const grid = document.getElementById('skin-grid');
+      grid.innerHTML = '';
+      const list = (gender === 'male') ? MALE_SKINS : FEMALE_SKINS;
+      list.forEach(id => {
+        const el = document.createElement('div');
+        el.className = 'skin' + (id === selectedSkin ? ' selected' : '');
+        el.innerHTML = `<div class="skin-img"><img src="${SKIN_IMG(id)}" alt="Skin ${id}" loading="lazy" onerror="this.style.opacity='.15'"/></div><div class="skin-id">${id}</div>`;
+        el.onclick = () => { selectedSkin = id; document.querySelectorAll('.skin').forEach(s => s.classList.remove('selected')); el.classList.add('selected'); };
+        grid.appendChild(el);
+      });
+    }
+    const genderSelect = document.getElementById('cr-gender');
+    genderSelect.addEventListener('change', e => {
+      const g = e.target.value;
+      selectedSkin = (g === 'male') ? MALE_SKINS[0] : FEMALE_SKINS[0];
+      buildSkins(g);
+    });
+    buildSkins('male');
+
+    const isCEF = typeof cef !== 'undefined';
+    let registerResponseTimer = null;
+    function cefOn(ev, fn) { if (isCEF) cef.on(ev, fn); }
+    function cefEmit(ev, ...args) { if (isCEF) cef.emit(ev, ...args); }
+
+    cefOn('auth:init', (name, mode) => {
+      ucpName = name;
+      const lu = document.getElementById('login-user'); if (lu) lu.value = name;
+      const ru = document.getElementById('reg-user'); if (ru) ru.value = name;
+      setAccountExists(mode === 'login');
+      showPage(mode === 'register' ? 'pg-register' : 'pg-login');
+    });
+    cefOn('auth:setonline', count => { });
+    cefOn('auth:login_attempts', remaining => {
+      showAlert('login-alert', 'warn', `Password salah. Sisa percobaan: ${remaining}`);
+    });
+
+    cefOn('auth:login_cooldown', seconds => {
+      const menit = Math.ceil(seconds / 60);
+      showAlert('login-alert', 'err', `Terlalu banyak percobaan. Coba lagi dalam ${menit} menit.`);
+    });
+
+    cefOn('auth:login_response', result => {
+      setLoading('btn-login', false);
+      submitted = false;
+
+      if (result === 0) return;
+      if (result === 3) return showAlert('login-alert', 'err', 'Akun ini sudah login dari perangkat lain.');
+      if (result === 4) return showAlert('login-alert', 'err', 'Terlalu banyak percobaan login. Kamu akan di-kick.');
+      showAlert('login-alert', 'err', 'Password salah atau akun tidak ditemukan.');
+    });
+    cefOn('auth:register_response', result => {
+      console.log('[CEF] auth:register_response received, result=' + result);
+      clearTimeout(registerResponseTimer);
+      registerResponseTimer = null;
+      setLoading('btn-reg', false); submitted = false;
+      if (result === 0) { }
+      else if (result === 2) showAlert('reg-alert', 'err', 'Invalid or expired Discord code. Please get a new one with /getcode.');
+      else showAlert('reg-alert', 'err', 'Could not create the account. Please try again.');
+    });
+    cefOn('char:slots', data => { const parts = data.split('|'); while (parts.length < 4) parts.push(''); buildSlots(parts); showPage('pg-charselect'); });
+    cefOn('char:select_response', result => { if (result === 0) showSuccessScreen('Login Successful', 'Spawning your character into the world...', false); });
+    cefOn('char:create_response', result => {
+      setLoading('btn-create-final', false); submitted = false;
+      if (result === 0) { closeCreate(); showSuccessScreen('Character Created', 'Returning to character select...', true); }
+      else if (result === 1) { showAlert('create-alert', 'err', 'That name is already taken.'); }
+      else if (result === 3) { showAlert('create-alert', 'err', 'All slots are full (max 4).'); closeCreate(); }
+      else { showAlert('create-alert', 'err', 'Something went wrong. Please try again.'); }
+    });
+
+    if (!isCEF) {
+      setTimeout(() => {
+        ucpName = 'Test_Acc';
+        document.getElementById('login-user').value = ucpName;
+        setAccountExists(false);
+        showPage('pg-login');
+      }, 150);
+    }
+
+    function doLogin() {
+      if (submitted) return;
+      const pwd = document.getElementById('login-pwd').value.trim();
+      clearFErr('login-err'); clearAlert('login-alert');
+      if (!pwd) { showFErr('login-err', 'Password cannot be empty.'); return; }
+      if (pwd.length < 3) { showFErr('login-err', 'Minimum 3 characters.'); return; }
+      submitted = true; setLoading('btn-login', true); cefEmit('auth:login', pwd);
+      if (!isCEF) setTimeout(() => { setLoading('btn-login', false); submitted = false; buildSlots(['Test_Acc', 'Test_Charactersd', '', '']); showPage('pg-charselect'); }, 1100);
+    }
+    function doRegister() {
+      if (submitted) return;
+      const code = document.getElementById('reg-discord-code').value.trim().toUpperCase();
+      const pwd = document.getElementById('reg-pwd').value.trim();
+      clearFErr('reg-discord-err'); clearFErr('reg-err'); clearAlert('reg-alert');
+      if (!code || code.length < 4) { showFErr('reg-discord-err', 'Masukkan Discord code yang valid.'); return; }
+      if (!pwd || pwd.length < 6) { showFErr('reg-err', 'Password must be at least 6 characters.'); return; }
+      submitted = true; setLoading('btn-reg', true);
+      const payload = pwd + '||' + code;
+      cefEmit('auth:register', payload);
+      clearTimeout(registerResponseTimer);
+      registerResponseTimer = setTimeout(() => {
+        setLoading('btn-reg', false);
+        submitted = false;
+        showAlert('reg-alert', 'err', 'Registration timeout. Please try again or contact admin if the server is busy.');
+      }, 12000);
+      if (!isCEF) setTimeout(() => { setLoading('btn-reg', false); submitted = false; buildSlots(['', '', '', '']); showPage('pg-charselect'); }, 1100);
+    }
+
+    function goCreateChar() {
+      clearAlert('create-alert'); clearFErr('cr-name-err');
+      document.getElementById('cr-name').value = '';
+      document.getElementById('cr-dob').value = '1990-01-01';
+      document.getElementById('cr-origin').value = '';
+      backToStep1();
+      document.getElementById('create-overlay').classList.add('show');
+    }
+    function closeCreate() { document.getElementById('create-overlay').classList.remove('show'); }
+    function backToStep1() {
+      document.getElementById('modal-step-1').style.display = 'block';
+      document.getElementById('modal-step-2').style.display = 'none';
+      document.getElementById('modal-foot-1').style.display = 'flex';
+      document.getElementById('modal-foot-2').style.display = 'none';
+      document.getElementById('modal-tag').textContent = 'New character';
+    }
+    function goPickSkin() {
+      const name = document.getElementById('cr-name').value.trim();
+      clearFErr('cr-name-err');
+      if (!name || name.length < 3) { showFErr('cr-name-err', 'Minimum 3 characters.'); return; }
+      if (!/^[A-Za-z0-9_]+$/.test(name)) { showFErr('cr-name-err', 'Only letters, numbers, and underscores allowed.'); return; }
+      buildSkins(genderSelect.value);
+      document.getElementById('modal-step-1').style.display = 'none';
+      document.getElementById('modal-step-2').style.display = 'block';
+      document.getElementById('modal-foot-1').style.display = 'none';
+      document.getElementById('modal-foot-2').style.display = 'flex';
+      document.getElementById('modal-tag').textContent = 'Pick a skin';
+    }
+    function doCreateChar() {
+      if (submitted) return;
+      const name = document.getElementById('cr-name').value.trim();
+      const dob = document.getElementById('cr-dob').value;
+      const parts = dob.split('-');
+      const dobFmt = (parts[2] || '01') + '/' + (parts[1] || '01') + '/' + (parts[0] || '1990');
+      const data = name + ';' + dobFmt + ';' + selectedSkin;
+      submitted = true; setLoading('btn-create-final', true); cefEmit('char:create', data);
+      if (!isCEF) setTimeout(() => {
+        setLoading('btn-create-final', false); submitted = false;
+        const sl = slotNames.slice();
+        for (let i = 0; i < 4; i++) { if (!sl[i]) { sl[i] = name; break; } }
+        closeCreate(); showSuccessScreen('Character Created', 'Returning to character select...', true);
+        setTimeout(() => buildSlots(sl), 50);
+      }, 1100);
+    }
+
+    function doSpawn() {
+      if (selectedSlot < 0 || !slotNames[selectedSlot]) return;
+      cefEmit('char:select', String(selectedSlot));
+      if (!isCEF) showSuccessScreen('Login Successful', 'Spawning your character...', false);
+    }
+
+    function showSuccessScreen(title, sub, backToSelect) {
+      document.getElementById('suc-title').textContent = title;
+      document.getElementById('suc-sub').textContent = sub;
+      showPage('pg-success');
+      setTimeout(() => { document.getElementById('spawn-fill').style.width = '100%'; }, 100);
+      if (backToSelect) {
+        setTimeout(() => { document.getElementById('spawn-fill').style.width = '0'; showPage('pg-charselect'); }, 2400);
+      } else {
+        setTimeout(() => cefEmit('cef:close'), 500);
+        setTimeout(() => document.getElementById('fadeout').classList.add('fade'), 2500);
+        setTimeout(() => { if (isCEF) cef.set_focus(false); }, 3600);
+      }
+    }
+
+    function checkStr(v) {
+      const f = document.getElementById('str-fill');
+      let s = 0;
+      if (v.length >= 6) s += 34; if (v.length >= 10) s += 22;
+      if (/[0-9]/.test(v)) s += 22; if (/[^a-zA-Z0-9]/.test(v)) s += 22;
+      f.style.width = s + '%';
+      f.style.background = s < 40 ? 'var(--danger)' : s < 75 ? '#d9a441' : 'var(--accent)';
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      if (document.getElementById('create-overlay').classList.contains('show')) {
+        if (document.getElementById('modal-step-2').style.display === 'none') goPickSkin();
+        else doCreateChar();
+        return;
+      }
+      const pg = document.querySelector('.page.active'); if (!pg) return;
+      if (pg.id === 'pg-login') doLogin();
+      else if (pg.id === 'pg-register') doRegister();
+      else if (pg.id === 'pg-charselect') doSpawn();
+    });
+  </script>
+</body>
+
+</html>
